@@ -1,0 +1,3 @@
+// Turns Play mode off, then writes to PlayCheck.txt in the project whether it really is off. Press it twice: the second line is the answer.
+using System.IO; using UnityEditor;
+public static class PlayCheck { [MenuItem("Tools/Film Clips/9 Play mode off")] static void Go() { EditorApplication.isPlaying = false; EditorApplication.delayCall += () => File.AppendAllText("PlayCheck.txt", System.DateTime.Now + " playing " + EditorApplication.isPlaying + " changing " + EditorApplication.isPlayingOrWillChangePlaymode + " scene unsaved " + UnityEngine.SceneManagement.SceneManager.GetActiveScene().isDirty + "\n"); } }

@@ -1,0 +1,9 @@
+# not mine to share
+*.ogg
+*.mp4
+words.json
+*.npy
+*.npz
+__pycache__/
+*.wav
+*.mjpeg

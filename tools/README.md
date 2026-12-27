@@ -1,0 +1,155 @@
+# Tools
+
+Every reusable tool, in one place. The sound, picture and check scripts take the file names you give them, so nothing needs editing first.
+
+## Quick list
+
+| I want to | Use |
+|---|---|
+| See lots of frames of a clip at once | [`scripts/sheet.py`](scripts/sheet.py) |
+| Cut out the sound and make it loud | [`scripts/louder.py`](scripts/louder.py) |
+| Compare stills with the clip, side by side | [`scripts/side_by_side.py`](scripts/side_by_side.py) |
+| Check for flipping forearms and bent wrists | [`scripts/hand_check.py`](scripts/hand_check.py) |
+| Find a natural grip for a small prop | [`unity/GripTest.cs`](unity/GripTest.cs) |
+| Film the toggles | [`unity/ClipFilmer.cs`](unity/ClipFilmer.cs) |
+| Turn the footage into a video for Discord | [`scripts/encode.sh`](scripts/encode.sh) |
+| Put the toggles in one submenu | [`unity/AnimationsMenu.cs`](unity/AnimationsMenu.cs) |
+| Make sure Play mode is off | [`unity/PlayCheck.cs`](unity/PlayCheck.cs) |
+| Make a cut-down copy of an avatar, with one outfit | [`unity/AvatarCutdown.cs`](unity/AvatarCutdown.cs) |
+| Make avatars lighter as they upload | [`unity/AvatarOptimise.cs`](unity/AvatarOptimise.cs) with [`AvatarMeshSimplify.cs`](unity/AvatarMeshSimplify.cs) |
+| Find out what makes an avatar heavy | [`unity/AvatarReport.cs`](unity/AvatarReport.cs) |
+| Let Claude run Unity from text files | [`unity/ClaudeQueue.cs`](unity/ClaudeQueue.cs) |
+| Build, check, bake or convert any VRChat world | [`world/`](world/README.md) |
+
+## Starting files for a new animation
+
+These stay with the toggles they made. Copy them and change the poses.
+
+| Job | File |
+|---|---|
+| Unity builder, with the newest movement and natural hands | [`NobodyLookBuilder.cs`](../nobody-look/unity/Editor/NobodyLookBuilder.cs) |
+| Unity builder for props that are held, passed or drunk from | [`LiquorBuilder.cs`](../the-liquor/unity/Editor/LiquorBuilder.cs) |
+| Turning one builder into another | [`gen.py`](../the-liquor/analysis/extras/gen.py), with [`plan.cs`](../the-liquor/analysis/extras/plan.cs) and [`props.cs`](../the-liquor/analysis/extras/props.cs) |
+| Body movement, talking scenes | [`motion.py`](../nobody-look/analysis/motion.py) |
+| Body movement, dances | [`napoleon-dance/analysis/`](../napoleon-dance/analysis) |
+| Lip sync and expressions | [`face.py`](../nobody-look/analysis/face.py), [`mouth.txt`](../nobody-look/analysis/mouth.txt), [`expr.txt`](../nobody-look/analysis/expr.txt) |
+| Working out camera moves | [`cam.py`](../napoleon-dance/analysis/cam.py) |
+
+The whole method is in [HANDOVER.md](../HANDOVER.md).
+
+## Using the scripts
+
+They need Python with numpy, scipy and OpenCV, plus ffmpeg.
+
+```
+python3 sheet.py clip.mp4 out.jpg --from 10 --to 12 --fps 10
+python3 sheet.py clip.mp4 out.jpg --at 3.2,5,7.75 --crop 100,50,500,450
+
+python3 louder.py clip.mp4 My_Audio.ogg --start 18 --length 38.5
+python3 louder.py clip.mp4 My_Audio.ogg --music --target -9
+
+python3 side_by_side.py clip.mp4 stills.jpg preview_times.txt out.jpg --start 18
+
+python3 hand_check.py "path/to/your Unity project"
+
+bash encode.sh Started_Blasting 68.6 path/to/sound.ogg
+```
+
+- `louder.py` reports how far the timing moved. It should be close to 0. Always start from the original sound.
+- `hand_check.py` reads the finished animations, so build the toggle first. It marks forearms that twist too far or flip, and wrists bent too far.
+- `encode.sh` runs inside `Film_Temp`, next to the footage, and aims to stay under Discord's 20 MB limit.
+
+The toggles play their sound in 2D at full volume. Don't add a VRC Spatial Audio Source to them: that was what made them quiet in game.
+
+## Using the Unity tools
+
+Each one has settings at the top of the file, such as the avatar's name. They're filled in for the avatar these were made on, so change them first.
+
+### Filming
+
+You need Gesture Manager in the scene, as an object named `GestureManager`.
+
+1. Put `ClipFilmer.cs` in `Assets/Filmer/Editor/`.
+2. Edit the `All` list at the top. Set `Only` to film a single toggle, and `HideOther` if the scene has a second avatar. Those two worked in the version that filmed The Liquor, but this combined file hasn't been run yet. Each entry has the toggle's parameter and prefab names, its length, the background colours and the camera moves.
+3. Run **Tools > Film Clips > 1 Film all**. Unity comes to the front and starts Play mode.
+4. When `Film_Temp/log.txt` says `ALL DONE`, Play mode stops by itself. **2 Stop play mode** ends it early.
+5. Run `encode.sh` on each one.
+
+**3 Quick close look** films smaller close-ups of the upper body, for checking hands.
+
+The raw footage is about 16 MB for every second. Delete `Film_Temp` when you're done.
+
+### Animations menu
+
+It needs Modular Avatar, and only has to be run once. It moves the buttons and changes nothing else.
+
+1. Put `AnimationsMenu.cs` in `Assets/AnimationsMenu/Editor/`.
+2. Open the scene with your avatar in it, with the toggles already built.
+3. Run **Tools > Animations Menu > Put toggles in the Animations submenu**. This saves the scene.
+
+After that, every toggle here puts itself in the submenu when it's built.
+
+### Play mode check
+
+Put `PlayCheck.cs` in any `Editor` folder and run **Tools > Film Clips > 9 Play mode off** twice. The second line in `PlayCheck.txt` says whether it's really off.
+
+### Avatar cutdown
+
+Copies an avatar, keeps one outfit always on, and removes the other outfits and the Radial Inventory outfit menu. Every other toggle stays. The original isn't changed.
+
+1. Put `AvatarCutdown.cs` in `Assets/AvatarCutdown/Editor/`.
+2. Edit the settings at the top: the avatar, the copy's name, the outfit to keep, the outfits to remove, and the clip that sets the body shape. The test also uses the list of toggles.
+3. Save the scene, then run **Tools > Avatar Cutdown > 1 Make the copy**. It backs up the scene first, and saves nothing if the original changed.
+4. Run **2 Test the copy**. It builds a temporary copy, tries every toggle for a few seconds, and takes stills and a picture for the upload.
+
+Results go in `AvatarCutdown/` in the project folder. It needs Modular Avatar, and outfits set up with Radial Inventory (`RISV4`). The copy has no blueprint ID, so VRChat gives it its own on the first upload.
+
+Once the copy has the toggles, **3 Take the toggles off the original** removes them and the Animations submenu from the first avatar. It backs up the scene first and checks the copy didn't change.
+
+### Avatar report
+
+Put `AvatarReport.cs` in `Assets/AvatarReport/Editor/` and run **Tools > Avatar Report > Measure the avatars**. It lists triangles, materials, textures, sounds and phys bones by part, and points out meshes that never show, phys bones that move nothing and textures nothing uses. It changes nothing.
+
+### Avatar optimise
+
+Works on a temporary copy during every build and upload, so the scene and models stay as they were. It needs Modular Avatar.
+
+1. Put `AvatarOptimise.cs` and `AvatarMeshSimplify.cs` in `Assets/AvatarOptimise/Editor/`.
+2. Edit the settings at the top: the avatars' upload IDs, the metal materials to simplify, and how far a surface may move.
+3. Run **Tools > Avatar Optimise > Compare before and after**. It builds each avatar both ways, plays every toggle and outfit on both, and saves the pictures side by side with a score.
+4. **Test that the hair still moves** plays both versions and compares how far each strand swings. It uses Play mode, which brings Unity to the front.
+5. Upload as usual. **Tools > Avatar Optimise > On** switches it off and on.
+
+It removes meshes that never show and phys bones that move nothing, clears textures whose lilToon feature is off, merges meshes and material slots, drops unused face shapes (dance world ones stay), shares phys bones between strands with the same settings, and simplifies metal and props.
+
+### Grip test
+
+Poses the left hand several ways around a small prop and photographs each one from three sides, in about a second.
+
+1. Put `GripTest.cs` in any `Editor` folder and edit the avatar, mesh and material names at the top.
+2. Write tries in `GripTest/grips.txt`, one per line. This one worked for the breathalyzer:
+
+   ```
+   -1.2 .2 .2 -.9  .5 .5 .5 0  .45 .45 .4 0  .4 .3 .2 0  .2 -.1 -.1 0  60 15 20 30
+   ```
+
+   That's four numbers each for the thumb, index, middle, ring and little fingers, then where the prop sits and how far it's turned.
+3. Run **Tools > Grip Test > Try grips** and open `GripTest/grips.jpg`.
+
+It was tidied up after its last run, so check it compiles the first time.
+
+### Claude queue
+
+For any Unity project, avatar or world. Used for The Liquor from start to finish.
+
+1. Put `ClaudeQueue.cs` in any `Editor` folder.
+2. Claude writes menu paths into `ClaudeQueue/queue.txt`, one per line, with `wait 5` for a pause and `status` for the state of the project.
+3. Unity runs them in order. `log.txt` says what ran and lists any errors.
+
+It saves clicking and screenshots, so it uses far fewer tokens. It works while Unity is open, and runs whatever is in the file, so take it out of a project when you're done.
+
+## Tools for worlds
+
+**[World Tools](world/README.md)** works in any world project. Start there.
+
+For Plex and YouTube in a ProTV world, see [Lantern Panels](https://github.com/LiamKelly96/Lantern-Panels).

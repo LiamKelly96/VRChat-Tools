@@ -1,0 +1,76 @@
+---
+name: vrchat-world-building
+description: Use when making, improving, optimising or fixing a VRChat world in Unity, including mirrors, doors, video players, light baking and Quest versions.
+---
+
+# VRChat world building
+
+Builds and improves VRChat worlds in Unity by reusing ready-made tools.
+
+## Start here
+
+1. Clone https://github.com/LiamKelly96/VRChat-Tools if it isn't here already. It's public.
+2. Read `tools/README.md` and `tools/world/README.md` before writing any script. Reuse first, and build only what's missing.
+3. Save and back up the scene before the first change.
+
+`tools/world/README.md` says whether World Tools has been tested in Unity yet. If it hasn't, do its first-run steps in a new or copied project, and fix what comes up.
+
+## Rules
+
+- Upload only when asked to.
+- Ask before deleting the user's objects or files, or making anything public.
+- Leave Unity out of Play mode.
+- Don't put paid or third-party packages on GitHub.
+
+## Which tool
+
+| Need | Use |
+|---|---|
+| Doors, teleports, buttons, mirrors, seats, bouncers, returning pickups, dimmers, quiet rooms | **World Tools > Add** |
+| Read a scene without clicking through it | **Check > List everything**, then search `scene.tsv` |
+| Find problems | **Check > World health** |
+| Floating parts and flickering faces | **Check > Models**, then **Fix flickering boxes** |
+| See the result | **Take photos**, with the views listed in `photos.txt` |
+| Heavy models | **Simplify the selected meshes** |
+| Light | **Bake lighting**: Draft while working, Good before uploading |
+| Quest and Android | **Make Quest version of this scene** |
+| Plex or YouTube | [Lantern Panels](https://github.com/LiamKelly96/Lantern-Panels), with ProTV |
+| Run Unity menus without clicking | `tools/unity/ClaudeQueue.cs`. Tested, so set it up first |
+
+## Order of work
+
+1. **Look:** list the scene, run the health check and take photos. Tell the user what's wrong and what you'd do.
+2. **Fix what's broken:** missing scripts, no spawn point, dead buttons, unsynced pickups.
+3. **Build:** plain shapes first to get the size and layout right, then the real models.
+4. **Check the models,** then bake a draft and take photos from where people stand.
+5. **Optimise:** see below.
+6. **Bake** with the Good settings, save, and check again.
+7. **Quest version last,** once the PC scene is settled. Remake it whenever the PC scene changes.
+
+## What good looks like
+
+- Furniture, houses and props look like the real thing, with rounded edges and proper shapes. Never boxes glued together. A building is one mesh.
+- Nothing floats, flickers or pokes through.
+- New things match the style of the world around them.
+- Buttons look like buttons, react when pressed, and say what they do.
+
+## Keeping it fast
+
+- Mirrors start off, only one runs at a time, and they switch off when you walk away.
+- Bake the light. Keep realtime lights to one or two, and shadows to one at most.
+- Combine still meshes and share materials.
+- Large textures cost the most memory, so check the biggest ones first.
+
+## Things that catch people out
+
+- A clickable canvas needs a VRC Ui Shape and must not be on the UI layer, or it only works with the menu open.
+- Baked light doesn't reach avatars by itself. They need light probes or ambient light.
+- Bake on the processor. The graphics card baker stalls when the card is busy.
+- Udon scripts need a program file each, and a field changed from code has to be copied to Udon. World Tools has `Programs()` and `Save()` for this.
+- Mirrors, late joiners and synced objects only show their problems with other people, so test with **Build & Test** and two clients.
+- PC and Quest scenes share one world. Uploading the wrong scene for a platform replaces the other's look.
+- Background screenshots of Unity can be old. Trust the report files and their times.
+
+## Before saying it's done
+
+Run World health again, take photos, read the Console for errors, check Play mode is off, and save. Say what was tested in VRChat and what was only checked in Unity.

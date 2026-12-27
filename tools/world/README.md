@@ -1,0 +1,61 @@
+# World Tools
+
+A folder you drop into any VRChat world project. It adds ready-made doors, mirrors, seats and so on, and does the checks, light baking and Quest version. It isn't tied to any one world.
+
+> **Not tested yet.** The code is written and read through, but hasn't been run in Unity. Try it in a new or copied project first, and expect a fix or two. Delete this note once it has been through the [first run](#first-run).
+
+## Install
+
+1. Have a world project with the VRChat Worlds SDK. UdonSharp comes with it.
+2. Copy this folder into `Assets/WorldTools/`.
+3. A **World Tools** menu appears, and the Udon programs are made by themselves.
+
+## World Tools > Add
+
+Everything lands where the Scene view is looking, already wired up. Swap the plain shapes for your own models.
+
+| Item | What you get |
+|---|---|
+| Door | Swings on a hinge, the same for everyone |
+| Pair of walk-through teleports | Two gates that lead to each other |
+| Button that switches the selected objects | For you only, or for everyone |
+| Mirror with a button | Starts off, switches off when you walk away, and only one runs at a time |
+| Seat | A VRChat station you click to sit on |
+| Bouncer | Throws people up |
+| Pickup that returns | The selected object, synced, going back to its place after 90 seconds |
+| Quiet zone | The selected speakers are only heard inside the box |
+| Light dimmer | A slider for the selected room. Dims lights, baked light and glow, for you only |
+
+The settings are on each object, with a note when you hover over them. To use one on your own model, add the script from `Udon/`.
+
+## The other menus
+
+Reports go to `WorldTools_Reports/` in the project folder, where Claude can read them.
+
+| Item | What it does | Changes the scene |
+|---|---|---|
+| Check > World health | Triangles, textures, lights, and things to look at such as unsynced pickups or mirrors left on | No |
+| Check > List everything | One line per object, for reading a scene without opening it | No |
+| Check > Models | Parts that float without touching anything, and faces that flicker | No |
+| Take photos | Pictures from any place, listed in `photos.txt` | No |
+| Fix flickering boxes | Pulls overlapping faces apart by 3 mm | Yes, with undo |
+| Simplify the selected meshes | Lighter copies at half or a quarter. The originals stay | Yes, with undo |
+| Bake lighting | Draft or Good settings, then bakes. Progress goes to `bake.txt` | Yes |
+| Make Quest version of this scene | Saves a second scene with mobile materials, smaller mirrors and no realtime shadows | Makes a new scene |
+| Recompile Udon scripts | Rebuilds the Udon programs and says whether there are errors | No |
+
+**Quest version:** the PC scene stays as it is. Custom shaders and cut-out materials are left alone and listed in `quest.txt`, so check those on a headset. If you try to upload the wrong scene for a platform, it asks first.
+
+Copied materials and meshes go to `Assets/WorldTools_Made/`.
+
+## First run
+
+1. Copy the folder in and check the Console for red errors.
+2. Run **Recompile Udon scripts**. `udon.txt` should say `False`.
+3. Add one of each item to an empty scene and run **Check > World health**.
+4. Try them with the VRChat SDK's **Build & Test**.
+5. Run **Make Quest version of this scene** and read `quest.txt`.
+
+## Video
+
+For Plex and YouTube in a ProTV world, see [Lantern Panels](https://github.com/LiamKelly96/Lantern-Panels).

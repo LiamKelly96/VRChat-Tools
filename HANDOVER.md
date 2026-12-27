@@ -1,0 +1,193 @@
+# VRChat animation handover
+
+Everything Claude needs to turn a video clip into an avatar toggle: the method, the tools and the lessons learned over nine toggles. Give it to Claude at the start of a chat.
+
+## Start a chat
+
+Paste this in, attach your clip, and fill in the brackets:
+
+```
+The tools are in https://github.com/LiamKelly96/VRChat-Tools. Clone it and read HANDOVER.md first.
+Reuse the tools in there. Don't rebuild them.
+My Unity project is at: [folder]
+My avatar is called: [its name in the scene]
+What I want: [new toggle from this clip / change to an existing one]
+Who to follow in the clip, start and end times, and any props: [notes]
+```
+
+To keep usage down:
+
+- One animation per chat. Start a fresh chat for the next one.
+- Trim the clip to the part you want.
+- Put all your notes in one message, with times (“0:26, left hand looks flat”).
+- Claude: each builder script is 80 to 115 KB. Search it for the part you need; don’t read it whole.
+
+## You need
+
+- Unity 2022.3 with the VRChat Avatars SDK 3.10 or newer
+- [Modular Avatar](https://modular-avatar.nadena.dev/), and Gesture Manager if you want to film
+- The Claude desktop app on the computer with Unity, with your project folder added
+- Python with numpy, scipy and OpenCV, plus ffmpeg. Claude usually has these on its side.
+
+**The first time, on your own avatar:** the builders were made for an avatar called Chiffon. Ask Claude to fit them to yours before anything else:
+
+- `AvatarName` at the top of the builder
+- The face shape names in `face.py`, which have to match your avatar's own
+- The folder of gesture expressions in `BuildFace`
+- Prop sizes and heights, which suit an avatar with its head about 1 metre up
+- `Others`, the list of toggles already on the avatar. It can be empty to start with, but this hasn't been tried, so check it builds.
+
+Body movement scales to the avatar's height by itself.
+
+## House rules
+
+Change these to suit you. They're good defaults.
+
+- Upload only when asked to, and as Private.
+- Never add a VRC Spatial Audio Source to a toggle. It makes the sound quiet. Use 2D sound at volume 1.
+- Every toggle goes in one Animations menu, and only one plays at a time.
+- Ask before deleting anything or making anything public.
+- Leave Unity out of Play mode when finished.
+- Don't publish TV clips or their sound.
+
+## The tools
+
+They’re together in [`tools/`](tools/README.md). Look there first. Copy what you need into a folder of its own; the Python scripts write to `/mnt/user-data/outputs/<Folder>/`, so change that if you run them yourself.
+
+| Need | Use | Notes |
+| --- | --- | --- |
+| Starting point for a new toggle | `nobody-look/unity/Editor/NobodyLookBuilder.cs` | Cleanest copy of the engine, natural hands already in |
+| Starting point when props are held, passed or drunk from | `the-liquor/unity/Editor/LiquorBuilder.cs` | Same engine, plus reaching, hand-overs, a pocket, a table and a moving drink |
+| Example of turning one builder into another | `the-liquor/analysis/extras/gen.py` | Renames everything, then adds `plan.cs` (prop timing) and `props.cs` (prop models) |
+| Body movement for talking scenes | `nobody-look/analysis/motion.py` | Poses go in, smooth motion comes out |
+| Body movement for dances | `napoleon-dance/analysis/` | Steps, moonwalk, floor moves, running, stage travel |
+| Lip sync and expressions | `nobody-look/analysis/face.py` | Reads `mouth.txt`, `expr.txt` and the sound |
+| Sheets of frames for studying a clip | `tools/scripts/sheet.py` | Any stretch, speed or crop |
+| Loud sound without shifting its timing | `tools/scripts/louder.py` | Has a gentler setting for music |
+| Finding flipping forearms and bent wrists | `tools/scripts/hand_check.py` | Run it after every build |
+| Comparing stills with the clip | `tools/scripts/side_by_side.py` | Pairs them up by time |
+| Finding a natural grip for a small prop | `tools/unity/GripTest.cs` | Photographs several tries side by side in seconds |
+| Filming | `tools/unity/ClipFilmer.cs` | Has camera moves for the three example toggles. `Only` films just one |
+| Small videos for Discord | `tools/scripts/encode.sh` | Aims to stay under 20 MB |
+| Checking Play mode is off | `tools/unity/PlayCheck.cs` | Unity writes the answer to a file |
+| The Animations submenu | `tools/unity/AnimationsMenu.cs` | Run once per avatar |
+| A cut-down copy of an avatar | `tools/unity/AvatarCutdown.cs` | Keeps one outfit, removes the outfit menu |
+| Making avatars lighter as they upload | `tools/unity/AvatarOptimise.cs` | Also needs `AvatarMeshSimplify.cs`. Has before and after tests |
+| Finding out what makes an avatar heavy | `tools/unity/AvatarReport.cs` | Changes nothing |
+| Running Unity menus from a text file | `tools/unity/ClaudeQueue.cs` | For any project. Works, and saves most of the clicking |
+
+## Making a new animation
+
+The movement is written as timed poses read off the clip, then smoothed. Automatic tracking alone was never good enough.
+
+1. **Study the clip.** Find the cuts and the camera moves. Make sheets of stills with `sheet.py`, about 10 a second for fast parts. Go back for close-ups of the hands, feet and face.
+2. **Write the poses.** List chest turn, lean, bend, head turn, nod, head tilt, knees, wrist positions, hand shapes, foot landings and stage position, each with a time. Wrist positions are in arm lengths from the shoulder.
+3. **Write the hands separately.** Each line is a time, the right hand, then the left: `27.3|O .7 .7 0 f|F`. That’s the shape, where the fingers point (right in the picture, up, towards the viewer) and where the palm faces.
+   - Shapes: O open, S flat and stiff, F fist, P pointing, R relaxed, L loosely curled, `-` no instruction.
+   - Palm: f front, b back, u up, d down, l left, r right.
+4. **Run `motion.py`.** It smooths the poses, adds follow-through and writes the motion file.
+5. **Do the face.** Mark mouth shapes and expressions by eye, then run `face.py`. What you can see beats what you can hear.
+6. **Do the sound.** Cut it to match, make it loud with `louder.py` (about -7 to -10 LUFS) and check the timing hasn’t moved.
+7. **Make the builder** from the Nobody Look one. Change the names, parameter, menu entry and props. List every existing toggle in the new builder's `Others`. The older builders don't need changing or rebuilding: the newest one handles the switching both ways.
+8. **Protect prop contact.** In the builder, `keep` says when a hand is holding or touching something. Set it for those moments, or the natural hand movement will pull the hand off the prop.
+9. **Build, run the test, compare** stills with the clip at the same times using `side_by_side.py`, and fix the worst first. Expect several rounds, at about a minute each.
+10. **Look at the hands close up,** and at the quick moments frame by frame, about 10 a second.
+
+## What makes it look good
+
+These came from a lot of feedback, and the newest builder does most of them already.
+
+| Part | What works | What looked wrong |
+| --- | --- | --- |
+| Feet | Planted feet stay locked; every move is a real step | Floating and sliding |
+| Hips and shoulders | Weight shifts over the standing leg, shoulders move with the arms | A stiff block from hips to neck |
+| Arms | Kept at least 50 mm apart, elbows planned ahead | Arms cutting through each other |
+| Forearms | Turns planned over the whole clip, within 85° either way | Twisting too far, then flipping round |
+| Wrists | Soft bend, trail the arm slightly, then settle | Locked to a fixed direction |
+| Fingers | Slightly curled, moving one after another | Flat paddles |
+| Held poses | Slight drift, breathing | Freezing |
+| Stage | Travels where the performer does, really runs | Dancing or running on the spot |
+| Standing still | Hands rest on top of the thighs | Hands held out from the body |
+| Head | Tilt and nod, not only turning | Face always level |
+| Props | Swap between hand, air and table within about 5 mm | Props jumping |
+| Small held props | Turned about 30° in the hand, thumb over the front corner, fingers behind | Stuck flat to an open palm, or fingertips poking through |
+| Open hands | All the fingers spread | Ring and little finger folding in |
+| Big sleeves | Hands a little further out from the face and neck than in the clip | Gestures hidden inside the sleeve |
+
+When the camera in the clip moves, work out the camera first. Otherwise its movement gets mistaken for the performer’s.
+
+## Working Unity
+
+Claude can run Unity from its menus in the background, so you can keep using the computer. Only uploading needs the full screen.
+
+### Build
+
+The quick way is the queue. Put `ClaudeQueue.cs` in `Assets/ClaudeQueue/Editor/`, run **Assets > Refresh** once from the menu, then write lines like these to `ClaudeQueue/queue.txt` and wait for `ClaudeQueue/log.txt`:
+
+```
+Assets/Refresh
+wait 5
+status
+Tools/The Liquor/1 Build and add to avatar
+wait 3
+Tools/The Liquor/2 Test build and stills
+```
+
+A whole round takes about a minute. Move the script out of `Assets` when the job is done.
+
+By hand:
+
+1. Copy the changed files into the project’s `Assets/<Folder>/`.
+2. **Assets > Refresh**. Script changes take about 85 seconds, motion or face files about 15.
+3. Check for script errors in `Library/Bee/tundra.log.json` (search for `error CS`).
+4. **Tools > \[toggle name\] > 1 Build and add to avatar**. Allow 30 to 45 seconds each.
+5. Check the new file times in `Assets/<Folder>/Generated/`, and the log in the toggle’s `_Preview` folder.
+6. Run the test. Use the newest toggle's test: it tries every toggle on, off and over to each other.
+7. Run `hand_check.py` on the project and fix anything it marks.
+
+If Unity is the window you're using, menu presses are refused. Click on something else.
+
+### Film
+
+1. Copy `ClipFilmer.cs` to `Assets/Filmer/Editor/` and refresh. For a new toggle, add its line to `All`. Set `Only` to film just that one.
+2. Use **Tools > Film Clips > 3 Quick close look** to check hands (about 5 minutes), or **1 Film all** for full quality (about 2 minutes for each minute of footage). It can hide a second avatar while it films, so Gesture Manager picks the right one.
+3. Wait for `ALL DONE` in `Film_Temp/log.txt`. Play mode stops by itself.
+4. Add each toggle’s sound with ffmpeg, starting at 0 seconds. Use `apad` so the end isn’t cut off.
+5. Delete `Film_Temp` and `Assets/Filmer`. The raw footage is about 280 MB a minute.
+
+### Upload
+
+1. Release the background hold on Unity, then ask for full-screen control.
+2. In the VRChat SDK panel, check that **Selected Avatar** is the right one and that it says Private, and note the version number. **Check this last:** any script reload can change it back to another avatar, so refresh and wait first.
+3. Close any old “Upload Succeeded!” box, because it covers the button. Then click **Build & Publish**.
+4. After about 12 seconds it should say “Building Avatar”. It finishes in 1 to 3 minutes.
+5. Confirm the version number went up, then give the screen back.
+
+If the full-screen picture shows a big dark block over Unity, that's only another window being masked. Clicks still land. Check each one with a background screenshot of Unity's own window.
+
+## Making a world instead
+
+Copy [`tools/world/`](tools/world/README.md) into `Assets/WorldTools/`. It has doors, teleports, mirrors, buttons, seats, a dimmer, checks, photos, light baking and a Quest version. It hasn't been run in Unity yet, so do its first-run steps in a copied project. The [world building skill](.claude/skills/vrchat-world-building/SKILL.md) covers the rest.
+
+## Checks and past mistakes
+
+Look at the hands close up, in motion, before calling it done. The stiff hands got uploaded because only wide stills were checked.
+
+**Good numbers in the build log**
+
+- Planted feet creep about 1 mm on average, and under 5 mm at worst.
+- Forearms stay within 88° either way.
+- Arms closer than 50 mm: ideally 0 frames.
+- Prop hand-overs within about 5 mm.
+
+**Mistakes not to repeat**
+
+- A background screenshot of Unity can be old. Trust file times and logs, and have Unity report whether play mode is off.
+- If a script that edits the builders fails, stop there. Otherwise the old version gets built again.
+- Back up a toggle’s folder and the scene before a big change to it.
+- When a hand has to reach something, don't trust the first pass. Wrist limits pull it off, so measure the miss and correct it (`miss` in the Liquor builder).
+- Don’t put a duplicate time in a pose table. The smoothing breaks.
+- Building again replaces the toggle, so anything changed by hand in the scene is lost.
+- After changing a prop or an outfit, run **Tools > Avatar Optimise > Compare before and after** and look at the close-ups. Simplifying to a fixed share once ate the leprechaun's legs and rounded off the trouser studs, so it now works to a distance limit.
+- Play mode brings Unity to the front. Ask before using it.
+- If the SDK panel's avatar list won't open after a test, it's holding a test avatar that has gone. Reload the scripts, then open its Authentication tab.
