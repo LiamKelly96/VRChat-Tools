@@ -1,6 +1,6 @@
 # VRChat animation handover
 
-Everything Claude needs to turn a video clip into an avatar toggle: the method, the tools and the lessons learned over ten toggles. Give it to Claude at the start of a chat.
+Everything Claude needs to turn a video clip into an avatar toggle: the method, the tools and the lessons learned over eleven toggles. Give it to Claude at the start of a chat.
 
 ## Start a chat
 
@@ -59,6 +59,7 @@ They’re together in [`tools/`](tools/README.md). Look there first. Copy what y
 | --- | --- | --- |
 | Starting point for a new toggle | `nobody-look/unity/Editor/NobodyLookBuilder.cs` | Cleanest copy of the engine, natural hands already in |
 | Starting point when props are held, passed or drunk from | `the-liquor/unity/Editor/LiquorBuilder.cs` | Same engine, plus reaching, hand-overs, a pocket, a table and a moving drink |
+| Kneeling, or paper, cards and other flat things held in one or both hands | `tools/builder-parts.md` | Code to add to a builder, with how to use it |
 | Example of turning one builder into another | `the-liquor/analysis/extras/gen.py` | Renames everything, then adds `plan.cs` (prop timing) and `props.cs` (prop models) |
 | Body movement for talking scenes | `nobody-look/analysis/motion.py` | Poses go in, smooth motion comes out |
 | Body movement for dances | `napoleon-dance/analysis/` | Steps, moonwalk, floor moves, running, stage travel |
@@ -93,9 +94,10 @@ The movement is written as timed poses read off the clip, then smoothed. Automat
 5. **Do the face.** Mark mouth shapes and expressions by eye, then run `face.py`. What you can see beats what you can hear.
 6. **Do the sound.** Cut it to match and keep the clip's own level. When making it mono, average the two channels (`pan=mono|c0=0.5*c0+0.5*c1`) and compare `volumedetect` with the clip: plain `-ac 1` came out 3 dB louder. If a boost is wanted, use `louder.py` (about -7 to -10 LUFS) and check the timing hasn’t moved.
 7. **Make the builder** from the Nobody Look one. Change the names, parameter, menu entry and props. List every existing toggle in the new builder's `Others`. The older builders don't need changing or rebuilding: the newest one handles the switching both ways.
-8. **Protect prop contact.** In the builder, `keep` says when a hand is holding or touching something. Set it for those moments, or the natural hand movement will pull the hand off the prop.
-9. **Build, run the test, compare** stills with the clip at the same times using `side_by_side.py`, and fix the worst first. Expect several rounds, at about a minute each.
-10. **Look at the hands close up,** and at the quick moments frame by frame, about 10 a second.
+8. **Plan the way back.** If the clip ends in a different pose from the start, add a few silent seconds after the sound to get back, so the loop joins.
+9. **Protect prop contact.** In the builder, `keep` says when a hand is holding or touching something. Set it for those moments, or the natural hand movement will pull the hand off the prop.
+10. **Build, run the test, compare** stills with the clip at the same times using `side_by_side.py`, and fix the worst first. Expect several rounds, at about a minute each.
+11. **Look at the hands close up,** and at the quick moments frame by frame, about 10 a second.
 
 ## What makes it look good
 
@@ -115,6 +117,9 @@ These came from a lot of feedback, and the newest builder does most of them alre
 | Head | Tilt and nod, not only turning | Face always level |
 | Other people in the scene | Chest leans, neck bends, head settles last | Head and neck as one stiff piece, sliding through the collar |
 | Props | Swap between hand, air and table within about 5 mm | Props jumping |
+| Flat props | Straight fingers behind, thumb in front | Curled fingers poking through the page |
+| Things pulled out of other things | Slide clear, then turn | Cutting through the envelope or pocket |
+| Dropping to the knees | Falls faster and faster, dips, then settles. Knees land about a shin in front of the feet, so the feet only roll over | Sinking at one speed, feet sliding |
 | Small held props | Turned about 30° in the hand, thumb over the front corner, fingers behind | Stuck flat to an open palm, or fingertips poking through |
 | Open hands | All the fingers spread | Ring and little finger folding in |
 | Big sleeves | Hands a little further out from the face and neck than in the clip | Gestures hidden inside the sleeve |
@@ -140,7 +145,7 @@ wait 3
 Tools/The Liquor/2 Test build and stills
 ```
 
-[`unity_run.sh`](tools/scripts/unity_run.sh) does all of this, and stops if a script is broken. A whole round takes about a minute. Move the script out of `Assets` when the job is done.
+[`unity_run.sh`](tools/scripts/unity_run.sh) does all of this, and stops if a script is broken. A whole round takes about a minute. When the job is done, move the script and its `.meta` out of `Assets`, then run **Assets > Refresh** from the menu again.
 
 By hand:
 
@@ -151,6 +156,8 @@ By hand:
 5. Check the new file times in `Assets/<Folder>/Generated/`, and the log in the toggle’s `_Preview` folder.
 6. Run the test. Use the newest toggle's test: it tries every toggle on, off and over to each other.
 7. Run `hand_check.py` on the project and fix anything it marks.
+
+With several versions of Unity installed, give the full path to the right `unity.exe` when asking for access. The name alone can find another version.
 
 If Unity is the window you're using, menu presses are refused. Click on something else.
 
@@ -164,7 +171,7 @@ If Unity is the window you're using, menu presses are refused. Click on somethin
 
 ### Upload
 
-1. Release the background hold on Unity, then ask for full-screen control.
+1. Release the background hold on Unity, ask for full-screen control, then open Unity again to bring it to the front.
 2. In the VRChat SDK panel, check that **Selected Avatar** is the right one and that it says Private, and note the version number. **Check this last:** any script reload can change it back to another avatar, so refresh and wait first.
 3. Close any old “Upload Succeeded!” box, because it covers the button. Then click **Build & Publish**.
 4. After about 12 seconds it should say “Building Avatar”. It finishes in 1 to 3 minutes.
@@ -172,7 +179,9 @@ If Unity is the window you're using, menu presses are refused. Click on somethin
 
 If the avatar list won't open, click the **Authentication** tab, then **Builder**, and try again. That also redraws the panel when it still shows the last upload.
 
-If the full-screen picture shows a big dark block over Unity, that's only another window being masked. Clicks still land. Check each one with a background screenshot of Unity's own window.
+The SDK panel in a background screenshot can be hours old, and show a different avatar from the one that's really selected. Always click **Authentication**, then **Builder**, before trusting it.
+
+If the full-screen picture shows a big dark block over Unity, that's only another window being masked. Clicks still land. Check each one with a background screenshot of Unity's own window, and release that window before the next click.
 
 ## Making a world instead
 
@@ -191,6 +200,8 @@ Look at the hands close up, in motion, before calling it done. The stiff hands g
 
 **Mistakes not to repeat**
 
+- Put a floor in the test pictures for anything on the ground, and a first-person view for anything meant to be read.
+- Step through every prop change about 10 pictures a second **before** uploading. A letter that cut through its envelope for a moment was only spotted afterwards.
 - A background screenshot of Unity can be old. Trust file times and logs, and have Unity report whether play mode is off.
 - If a script that edits the builders fails, stop there. Otherwise the old version gets built again.
 - Back up a toggle’s folder and the scene before a big change to it.

@@ -38,9 +38,10 @@ The movement is timed poses read off the clip by eye, then smoothed. Automatic t
 4. **Make the motion file.** Start from `nobody-look/analysis/motion.py` for talking scenes, or `napoleon-dance/analysis/` for dances.
 5. **Do the face** by eye with `mouth.txt` and `expr.txt`, then `face.py`.
 6. **Do the sound** from the original, at the clip's own level. Check it with ffmpeg's `volumedetect`: a plain mono mix can come out 3 dB louder. Only use `tools/scripts/louder.py` if the user asks for a boost.
-7. **Make the builder** with a `gen.py`, using `the-liquor/analysis/extras/gen.py` as the example. Start from `LiquorBuilder.cs` if props are held, passed or drunk from, or `NobodyLookBuilder.cs` if not. List every existing toggle in its `Others`; the older builders don't need touching.
-8. **Set `keep`** wherever a hand holds or touches something, or the natural hand movement pulls it off the prop. Check the misses in the build log.
-9. **Build, test, compare.** Run Unity through `tools/unity/ClaudeQueue.cs` with `tools/scripts/unity_run.sh`, about a minute a round, and pair the stills with the clip using `tools/scripts/side_by_side.py`. Fix the worst first. Expect several rounds.
+7. **Make the builder** with a `gen.py`, using `the-liquor/analysis/extras/gen.py` as the example. Start from `LiquorBuilder.cs` if props are held, passed or drunk from, or `NobodyLookBuilder.cs` if not. For kneeling, or paper and other flat things, add the code in `tools/builder-parts.md`. List every existing toggle in its `Others`; the older builders don't need touching.
+8. **Plan the way back.** If the clip ends in a different pose from the start, add a few silent seconds so the loop joins.
+9. **Set `keep`** wherever a hand holds or touches something, or the natural hand movement pulls it off the prop. Check the misses in the build log.
+10. **Build, test, compare.** Run Unity through `tools/unity/ClaudeQueue.cs` with `tools/scripts/unity_run.sh`, about a minute a round, and pair the stills with the clip using `tools/scripts/side_by_side.py`. Fix the worst first. Expect several rounds.
 
 ## What good looks like
 
@@ -52,6 +53,9 @@ The movement is timed poses read off the clip by eye, then smoothed. Automatic t
 - Sleeves don't hide the gesture. Move the hand out from the face if they do.
 - Held poses drift slightly. Hands at rest sit on top of the thighs.
 - Props pass between hand, air and table within about 5 mm.
+- Flat props have straight fingers behind and the thumb in front. Nothing pokes through.
+- Something pulled out of something else slides clear before it turns.
+- Kneeling: knees land about a shin's length in front of the feet, so the feet roll over instead of sliding. The fall speeds up, then dips and settles.
 - Fit hats, badges and holsters to the avatar's real shape with `tools/unity/AvatarSurface.cs` and `tools/scripts/render.py` before building.
 
 ## Before saying it's done
@@ -59,6 +63,7 @@ The movement is timed poses read off the clip by eye, then smoothed. Automatic t
 1. Run `tools/scripts/hand_check.py` on the project and fix anything it marks.
 2. Look at the hands and forearms **close up and in motion**, not only in wide stills. Wide stills once let stiff, flipping hands get uploaded.
    Do the same for anyone else in the scene: heads and necks must bend, and never go through collars.
+   Step through every prop change and fast move at about 10 pictures a second. Put a floor in the pictures for anything on the ground, and use a first-person view for anything meant to be read.
 3. Run the test that switches between all the toggles.
 4. Trust file times and logs over background screenshots of Unity, which can be old.
 5. If the avatar gets optimised on upload, run **Avatar Optimise > Compare before and after** and check the new props survived.
@@ -74,4 +79,4 @@ The movement is timed poses read off the clip by eye, then smoothed. Automatic t
 
 ## Uploading
 
-Only when asked. Refresh and wait for scripts to reload first, then check the SDK panel last of all: a reload changes **Selected Avatar** back. It should show the right avatar and Private. Afterwards, confirm the version number went up.
+Only when asked. Refresh and wait for scripts to reload first, then check the SDK panel last of all: a reload changes **Selected Avatar** back. The panel can also show an old picture, so click **Authentication** then **Builder** before trusting it. It should show the right avatar and Private. Afterwards, confirm the version number went up.

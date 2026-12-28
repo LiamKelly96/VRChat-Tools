@@ -32,6 +32,7 @@ These stay with the toggles they made. Copy them and change the poses.
 |---|---|
 | Unity builder, with the newest movement and natural hands | [`NobodyLookBuilder.cs`](../nobody-look/unity/Editor/NobodyLookBuilder.cs) |
 | Unity builder for props that are held, passed or drunk from | [`LiquorBuilder.cs`](../the-liquor/unity/Editor/LiquorBuilder.cs) |
+| Kneeling, or paper, cards and other flat things held in one or both hands | [`builder-parts.md`](builder-parts.md) |
 | Turning one builder into another | [`gen.py`](../the-liquor/analysis/extras/gen.py), with [`plan.cs`](../the-liquor/analysis/extras/plan.cs) and [`props.cs`](../the-liquor/analysis/extras/props.cs) |
 | Body movement, talking scenes | [`motion.py`](../nobody-look/analysis/motion.py) |
 | Body movement, dances | [`napoleon-dance/analysis/`](../napoleon-dance/analysis) |
