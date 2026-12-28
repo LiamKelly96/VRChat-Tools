@@ -141,3 +141,46 @@ for (int f = 0; f < N; f++)
 - It doesn't know about the body, so keep the hand's path clear of the legs.
 - **Getting it out:** hide it behind the thigh, grow it from nothing over 0.2 seconds while the hand is there, then bring the hand out wide.
 - **Holding it up:** point the fingers at the viewer with the palm down. With the fingers pointing up, a big sleeve swallows the hand and the prop comes out through the cloth.
+
+## Sticks, pointers and other long things
+
+For a pointing stick, cane, broom, sword or microphone stand, held in either hand or both, passed between them, or touching an exact spot. It came from a finished, tested toggle.
+
+The stick is placed first and the hands are worked back from it, so both hands always agree. Two copies hang from the two hands and only one shows. They swap while both hands are on it, so nothing jumps.
+
+| Channel | Meaning |
+|---|---|
+| `SG` to `SG + 2` | Where the grip is, in metres from the avatar's root, Unity axes |
+| `SD` to `SD + 2` | Which way the stick points, thick end to tip |
+| `ONL`, `ONR` | How much each hand is on it, 0 to 1 |
+| `OFFL`, `OFFR` | How far up the stick from the grip each hand is, in metres |
+| `REVR` | 1 when the right thumb is towards the thick end, as when a stick is held across the body |
+| `ALPL`, `ALPR` | How far the stick leans from the thumb towards the fingers, in degrees. About 35 for pointing, 0 across the body, 50 hanging down |
+| `PHL`, `PHR` | Which way each palm faces, three numbers each |
+
+1. It needs `reach`, `miss`, `fistAt` and the `Hands` class from the paper section above. Then, where hands reach for props:
+
+```csharp
+{ Func<int, Vector3> dir = q => new Vector3(d(q), d(q + 1), d(q + 2)); var way = dir(SD).normalized;
+  for (int s = 0; s < 2; s++) { float w = S(d(s == 0 ? ONL : ONR)); if (w <= .001f) continue; var at = W2B(dir(SG) + way * d(OFFL + s)); var dn = Ri * way * (s == 1 && d(REVR) > .5f ? -1 : 1); float al = d(ALPL + s) * Mathf.Deg2Rad; var P = Vector3.ProjectOnPlane(Ri * dir(PHL + 3 * s), dn).normalized; var E = s == 1 ? Vector3.Cross(dn, P) : Vector3.Cross(P, dn); reach(s, new Pose(B[HD[s]].pos + fistAt[s], Quaternion.identity), at, dn * Mathf.Sin(al) + E * Mathf.Cos(al), P, w); if (pass == 2) miss[s][f] = at; if (pass == 3) target[s] += miss[s][f]; } }
+```
+
+2. Where the hands are read back, use `hands.fist` in the `miss` line instead of `hands.grip`.
+3. In `PlanProps`, aim each hand's stick from the real fist to where the tip belongs. `Tip` is the length from grip to tip:
+
+```csharp
+var S0 = V(f, SG); var dir = V(f, SD).normalized; var fist = h.fist[s][f]; var want = (S0 + dir * Tip - fist).normalized;
+var at = fist - want * D(f, OFFL + s);
+at = Vector3.Lerp(at, S0 + dir * Tip - want * Tip, touching);   // while the tip touches something, let the stick slide a little in the fist
+```
+
+4. Around each swap, blend both copies to the point halfway between them over about 0.15 seconds.
+
+**To touch a spot,** choose the tip and roughly where the hand is. The hand's depth then follows from the stick's length: `z = tip z + sqrt(length² - distance across²)`. Stay about 5 mm off the surface, and lift a little more while the tip travels.
+
+- With the slide in step 3 the tip came out within 1 mm. Without it, it was up to 31 mm off.
+- A longer stick pushes the hand away from the board. Check it's still in reach: a 10 cm longer one put this avatar's arm 6 cm short.
+- A resting hand must let go **before** the stick swings, and take hold after it has stopped. Otherwise it's dragged along at the far end and jerks.
+- For a hand-over, start the free hand moving about 0.6 seconds early. Finish the swap before the stick moves off again.
+- Slide the new hand down to the grip after the swap, over about half a second.
+- Keep the stick to one side of the face while it's upright.

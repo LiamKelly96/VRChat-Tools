@@ -55,6 +55,7 @@ The movement is timed poses read off the clip by eye, then smoothed. Automatic t
 - Props pass between hand, air and table within about 5 mm.
 - Flat props have straight fingers behind and the thumb in front. Nothing pokes through.
 - Something pulled out of something else slides clear before it turns.
+- Long sticks: the tip really touches what it points at, hands let go before it swings, and it changes hands while both are holding it.
 - Hanging props swing by their own weight and settle, and never fly out sideways. `tools/builder-parts.md` has the code.
 - Held up high in a big sleeve: fingers towards the viewer, palm down, so the hand shows.
 - Kneeling: knees land about a shin's length in front of the feet, so the feet roll over instead of sliding. The fall speeds up, then dips and settles.

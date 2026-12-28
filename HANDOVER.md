@@ -1,6 +1,6 @@
 # VRChat animation handover
 
-Everything Claude needs to turn a video clip into an avatar toggle: the method, the tools and the lessons learned over twelve toggles. Give it to Claude at the start of a chat.
+Everything Claude needs to turn a video clip into an avatar toggle: the method, the tools and the lessons learned over thirteen toggles. Give it to Claude at the start of a chat.
 
 ## Start a chat
 
@@ -61,6 +61,8 @@ They’re together in [`tools/`](tools/README.md). Look there first. Copy what y
 | Starting point when props are held, passed or drunk from | `the-liquor/unity/Editor/LiquorBuilder.cs` | Same engine, plus reaching, hand-overs, a pocket, a table and a moving drink |
 | Kneeling, or paper, cards and other flat things held in one or both hands | `tools/builder-parts.md` | Code to add to a builder, with how to use it |
 | Something that hangs and swings: a rope, chain or bag | `tools/builder-parts.md` | Code to add to a builder. No phys bones needed |
+| A stick, cane or pointer, held in either hand or both, passed over, or touching an exact spot | `tools/builder-parts.md` | Code to add to a builder, with how to use it |
+| Posters, charts and signs for props | `tools/scripts/paint.py` | Paints original animals, people and objects from simple shapes |
 | Example of turning one builder into another | `the-liquor/analysis/extras/gen.py` | Renames everything, then adds `plan.cs` (prop timing) and `props.cs` (prop models) |
 | Body movement for talking scenes | `nobody-look/analysis/motion.py` | Poses go in, smooth motion comes out |
 | Body movement for dances | `napoleon-dance/analysis/` | Steps, moonwalk, floor moves, running, stage travel |
@@ -124,6 +126,7 @@ These came from a lot of feedback, and the newest builder does most of them alre
 | Small held props | Turned about 30° in the hand, thumb over the front corner, fingers behind | Stuck flat to an open palm, or fingertips poking through |
 | Open hands | All the fingers spread | Ring and little finger folding in |
 | Big sleeves | Hands a little further out from the face and neck than in the clip. Holding something up: fingers towards the viewer, palm down | Gestures hidden inside the sleeve, props coming out through the cloth |
+| Long sticks | The tip touches exactly, the stick slides a little in the fist to manage it | The tip floating off the board or going through it |
 | Hanging props | Heavy and well damped, up to about 50° of swing, then settling | Flying out sideways when lifted |
 
 When the camera in the clip moves, work out the camera first. Otherwise its movement gets mistaken for the performer’s.
@@ -179,6 +182,8 @@ If Unity is the window you're using, menu presses are refused. Click on somethin
 4. After about 12 seconds it should say “Building Avatar”. It finishes in 1 to 3 minutes.
 5. Confirm the version number went up, then give the screen back.
 
+The avatar list opens under **Selected Avatar** and shows in a background screenshot. Release Unity's window before clicking the name.
+
 If the avatar list won't open, click the **Authentication** tab, then **Builder**, and try again. That also redraws the panel when it still shows the last upload.
 
 The SDK panel in a background screenshot can be hours old, and show a different avatar from the one that's really selected. Always click **Authentication**, then **Builder**, before trusting it.
@@ -213,6 +218,9 @@ Look at the hands close up, in motion, before calling it done. The stiff hands g
 - Don’t put a duplicate time in a pose table. The smoothing breaks.
 - When the clip cuts to someone else, check whose voice it is before doing the lip sync, and keep the performer's mouth shut for other people's lines.
 - If the performer's wide or raised eye is on the other side, swap the `_L` and `_R` face shapes in `face.py`.
+- Before publishing, check the hand on a long prop at both ends of its reach. The build log prints how far each fist misses.
+- A hand resting on something that's about to move has to let go first. The right hand jerked because it was still on the far end of the stick when the stick swung.
+- For a picture that gets touched or pointed at, write the places down as shares of the picture (0 to 1) and use the same numbers for drawing and for the movement.
 - Building again replaces the toggle, so anything changed by hand in the scene is lost.
 - After changing a prop or an outfit, run **Tools > Avatar Optimise > Compare before and after** and look at the close-ups. Simplifying to a fixed share once ate the leprechaun's legs and rounded off the trouser studs, so it now works to a distance limit.
 - Play mode brings Unity to the front. Ask before using it.

@@ -12,6 +12,7 @@ Every reusable tool, in one place. The sound, picture and check scripts take the
 | Check for flipping forearms and bent wrists | [`scripts/hand_check.py`](scripts/hand_check.py) |
 | Find a natural grip for a small prop | [`unity/GripTest.cs`](unity/GripTest.cs) |
 | See props and check how they fit, without Unity | [`scripts/render.py`](scripts/render.py) |
+| Paint a poster, chart or sign for a prop | [`scripts/paint.py`](scripts/paint.py) |
 | Get an avatar's real shape for fitting props | [`unity/AvatarSurface.cs`](unity/AvatarSurface.cs) |
 | Refresh, build and test Unity in one command | [`scripts/unity_run.sh`](scripts/unity_run.sh) |
 | Film the toggles | [`unity/ClipFilmer.cs`](unity/ClipFilmer.cs) |
@@ -33,6 +34,7 @@ These stay with the toggles they made. Copy them and change the poses.
 | Unity builder, with the newest movement and natural hands | [`NobodyLookBuilder.cs`](../nobody-look/unity/Editor/NobodyLookBuilder.cs) |
 | Unity builder for props that are held, passed or drunk from | [`LiquorBuilder.cs`](../the-liquor/unity/Editor/LiquorBuilder.cs) |
 | Kneeling, or paper, cards and other flat things held in one or both hands | [`builder-parts.md`](builder-parts.md) |
+| A stick or pointer, passed between hands or touching an exact spot | [`builder-parts.md`](builder-parts.md) |
 | Something that hangs and swings, like a rope, chain or bag | [`builder-parts.md`](builder-parts.md) |
 | Turning one builder into another | [`gen.py`](../the-liquor/analysis/extras/gen.py), with [`plan.cs`](../the-liquor/analysis/extras/plan.cs) and [`props.cs`](../the-liquor/analysis/extras/props.cs) |
 | Body movement, talking scenes | [`motion.py`](../nobody-look/analysis/motion.py) |
@@ -68,6 +70,7 @@ bash unity_run.sh "path/to/your Unity project" "Tools/The Liquor/1 Build and add
 
 - Only use `louder.py` when you want a boost. A toggle can keep the clip's own level.
 - `unity_run.sh` needs `ClaudeQueue.cs` in the project. It runs nothing if a script has errors, because Unity would run the old version instead.
+- `paint.py` is a set of functions to import. The example at the top of the file draws a simple body.
 - `render.py` is a set of functions to import, not a command, and also needs numba:
 
   ```python
