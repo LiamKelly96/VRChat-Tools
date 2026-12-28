@@ -184,3 +184,76 @@ at = Vector3.Lerp(at, S0 + dir * Tip - want * Tip, touching);   // while the tip
 - For a hand-over, start the free hand moving about 0.6 seconds early. Finish the swap before the stick moves off again.
 - Slide the new hand down to the grip after the swap, over about half a second.
 - Keep the stick to one side of the face while it's upright.
+
+## Sitting down, and climbing over things
+
+The hips go to a height you give, and the legs bend to suit. The feet can be put down at any height, or swung over something. It came from a toggle that passed its tests: climbing through a window, walking to a desk and sitting on a rolling chair.
+
+| Channel | Meaning |
+|---|---|
+| `HPH`, `HPW` | Height of the hip joints in leg lengths, and how much to use it, 0 to 1 |
+| `GRR`, `GRL` | Height of whatever each foot is passing over, in leg lengths, so the foot stays level |
+| `SIT`, `OUT` | Already in the builders. `SIT` lifts the knees, `OUT` spreads them |
+
+1. Where `lift` is filled in: `lift[s, f] = D(f, (s == 0 ? FL : FR) + 1) - D(f, s == 0 ? GRL : GRR);`
+2. Just before `var flat = Rr * new Vector3(pb.x, 0, pb.z);`:
+
+```csharp
+if (pass == 0) autoY[f] = Mathf.Lerp(autoY[f], d(HPH) * LL, d(HPW));
+```
+
+**Sitting**
+
+- Hip joint height = seat height + about 0.078 m on this avatar. Set `SIT` to 0.9 and `OUT` to 0.1.
+- Take about 0.6 s to sit. Go 12 mm too low, then come back up, so the weight lands.
+- Put the feet about 0.25 m in front of the hips, for upright shins.
+- Lean forward 20° on the way down and on the way up.
+- A rolling chair is one more moving part. Pull it in with a hand on the back, turn it with the body while she's seated, and let it roll away as she stands.
+
+**Climbing over a sill, wall or fence**
+
+- Sit astride it for a moment: hips about 0.09 m above the top, body turned about 60° along it. **The leg still outside must be on the outside.** If the right leg goes first towards the viewer, turn to picture right. Turned the other way, the legs cross and the knees flip.
+- A foot goes up, across, then down. `u` runs 0 to 1 over about 0.62 s, and `H` is 0.05 m clear of the top plus the ankle height:
+
+```python
+height=H*np.minimum(S(u/.34),S((1-u)/.34))
+across=S((u-.04)/.68)        # leading foot: forward straight away, or it rises behind the hip and the knee flips
+across=S((u-.22)/.56)        # following foot
+x+=way*np.minimum(S(u/.40),S((1-u)/.40))      # following foot: about 0.17 m out in front of the body, so it passes round the hip and not through it
+```
+
+- While a leg is over: `SIT` about 0.72 and `OUT` about 0.45, from 0.2 s before the first foot lifts.
+- In the test log, look at `LowerLeg ... sharpest`. Under about 120 mm is a quick leg. 400 mm or more is a knee flipping.
+
+## Hands on things in the room
+
+For a mouse, keyboard, table, lap, window frame or chair back. Each palm gets its own place, separate from the body.
+
+| Channel | Meaning |
+|---|---|
+| `HT` to `HT + 8` | Left palm: place in metres from the avatar's root, the way the fingers point, the way the palm faces. Unity axes |
+| `HT + 9` to `HT + 17` | The same for the right |
+| `ONL`, `ONR` | How much each hand is on it, 0 to 1 |
+
+It needs `reach`, `miss`, `fistAt` and the `Hands` class from the paper section, and `hands.fist` in the `miss` line. Then, where hands reach for props:
+
+```csharp
+{ Func<int, Vector3> dir = q => new Vector3(d(q), d(q + 1), d(q + 2));
+  for (int s = 0; s < 2; s++) { float w = S(d(s == 0 ? ONL : ONR)); if (w <= .001f) continue; int h0 = HT + s * 9; var at = W2B(dir(h0)); reach(s, new Pose(B[HD[s]].pos + fistAt[s], Quaternion.identity), at, Ri * dir(h0 + 3), Ri * dir(h0 + 6), w); if (pass == 2) miss[s][f] = at; if (pass == 3) target[s] += miss[s][f]; } }
+```
+
+- Palms came out within 1 mm on average.
+- Check the shoulder can reach first. This avatar's arm is 0.366 m. A place that's too far shows up as a miss of 100 mm or more.
+- Take 0.35 to 0.45 s to take hold or let go. Quicker than that jerks.
+- **Mouse and keys:** the palm goes about 37 mm above the desk. Let the mouse drift 15 to 20 mm with pauses. For typing, bob each palm 6 mm about three times a second, out of step, hop sideways up to 22 mm, and curl the fingers by about 0.2.
+
+## Moving parts and glowing parts of a set
+
+- Everything that stands still can share one object. Give each moving part (a sliding window, a chair) its own, under the same parent, with position and rotation curves from the motion file.
+- Something that switches on part-way, like a screen, is a child with its own on and off times: `("MySet/Screen", new[] { 0f, On, len }, new[] { 0f, 1f, 1f })`.
+- **A glow needs two lines.** Without the first, Unity drops the glow when it saves the material, and the screen stays black:
+
+```csharp
+mt.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+mt.EnableKeyword("_EMISSION");
+```

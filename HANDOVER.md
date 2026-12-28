@@ -63,6 +63,9 @@ They’re together in [`tools/`](tools/README.md). Look there first. Copy what y
 | Something that hangs and swings: a rope, chain or bag | `tools/builder-parts.md` | Code to add to a builder. No phys bones needed |
 | A stick, cane or pointer, held in either hand or both, passed over, or touching an exact spot | `tools/builder-parts.md` | Code to add to a builder, with how to use it |
 | Posters, charts and signs for props | `tools/scripts/paint.py` | Paints original animals, people and objects from simple shapes |
+| Modelling props without Blender | `tools/scripts/shapes.py` | Simple shapes in, files the builder can load out |
+| A room with a window, desk, PC and rolling chair | `tools/scripts/room_set.py` | Ready to use. The window slides, the screen lights up and the chair rolls |
+| Sitting, climbing over things, hands on a mouse, keyboard or table | `tools/builder-parts.md` | Code to add to a builder, with the timings that worked |
 | Example of turning one builder into another | `the-liquor/analysis/extras/gen.py` | Renames everything, then adds `plan.cs` (prop timing) and `props.cs` (prop models) |
 | Body movement for talking scenes | `nobody-look/analysis/motion.py` | Poses go in, smooth motion comes out |
 | Body movement for dances | `napoleon-dance/analysis/` | Steps, moonwalk, floor moves, running, stage travel |
@@ -127,6 +130,8 @@ These came from a lot of feedback, and the newest builder does most of them alre
 | Open hands | All the fingers spread | Ring and little finger folding in |
 | Big sleeves | Hands a little further out from the face and neck than in the clip. Holding something up: fingers towards the viewer, palm down | Gestures hidden inside the sleeve, props coming out through the cloth |
 | Long sticks | The tip touches exactly, the stick slides a little in the fist to manage it | The tip floating off the board or going through it |
+| Sitting down | Leans forward, sinks a touch too far, settles back up | Dropping straight down and stopping dead |
+| Climbing over things | Sits astride for a moment, feet go up, across and down, round the hips | Legs crossing, knees flipping for a frame |
 | Hanging props | Heavy and well damped, up to about 50° of swing, then settling | Flying out sideways when lifted |
 
 When the camera in the clip moves, work out the camera first. Otherwise its movement gets mistaken for the performer’s.
@@ -222,6 +227,9 @@ Look at the hands close up, in motion, before calling it done. The stiff hands g
 - A hand resting on something that's about to move has to let go first. The right hand jerked because it was still on the far end of the stick when the stick swung.
 - For a picture that gets touched or pointed at, write the places down as shares of the picture (0 to 1) and use the same numbers for drawing and for the movement.
 - Building again replaces the toggle, so anything changed by hand in the scene is lost.
+- Before building, say plainly which parts of the request won't be made, and wait for an answer. A whole toggle was once built without the parts it was for, and had to be deleted.
+- If a glowing material comes out dark, Unity has dropped the glow. Set `globalIlluminationFlags` as well as the keyword (`tools/builder-parts.md`).
+- ffmpeg can carry the picture track into an `.ogg`. Add `-vn` when cutting the sound.
 - After changing a prop or an outfit, run **Tools > Avatar Optimise > Compare before and after** and look at the close-ups. Simplifying to a fixed share once ate the leprechaun's legs and rounded off the trouser studs, so it now works to a distance limit.
 - Play mode brings Unity to the front. Ask before using it.
 - If the SDK panel's avatar list won't open after a test, it's holding a test avatar that has gone. Reload the scripts, then open its Authentication tab.

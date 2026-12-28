@@ -17,6 +17,8 @@ Turns a clip into a radial-menu toggle: the avatar performs it, with face, hands
 
 If the clip, who to follow, the start and end, or the props aren't clear, ask once, then get on with it.
 
+If any part of the request is something you won't or can't make, say so plainly and wait for an answer **before** building anything. Don't build a version without it and mention it later.
+
 ## Rules
 
 - Upload only when asked to, and always as Private.
@@ -38,7 +40,7 @@ The movement is timed poses read off the clip by eye, then smoothed. Automatic t
 4. **Make the motion file.** Start from `nobody-look/analysis/motion.py` for talking scenes, or `napoleon-dance/analysis/` for dances.
 5. **Do the face** by eye with `mouth.txt` and `expr.txt`, then `face.py`. When the clip cuts away, check whose voice it is and keep the performer's mouth shut for other people's lines.
 6. **Do the sound** from the original, at the clip's own level. Check it with ffmpeg's `volumedetect`: a plain mono mix can come out 3 dB louder. Only use `tools/scripts/louder.py` if the user asks for a boost.
-7. **Make the builder** with a `gen.py`, using `the-liquor/analysis/extras/gen.py` as the example. Start from `LiquorBuilder.cs` if props are held, passed or drunk from, or `NobodyLookBuilder.cs` if not. For kneeling, or paper and other flat things, add the code in `tools/builder-parts.md`. List every existing toggle in its `Others`; the older builders don't need touching.
+7. **Make the builder** with a `gen.py`, using `the-liquor/analysis/extras/gen.py` as the example. Start from `LiquorBuilder.cs` if props are held, passed or drunk from, or `NobodyLookBuilder.cs` if not. For kneeling, or paper and other flat things, add the code in `tools/builder-parts.md`. For sitting, climbing, or hands on things in the room, add the code in `tools/builder-parts.md`. Model props with `tools/scripts/shapes.py`, and use `tools/scripts/room_set.py` for a room with a window, desk and PC. List every existing toggle in its `Others`; the older builders don't need touching.
 8. **Plan the way back.** If the clip ends in a different pose from the start, add a few silent seconds so the loop joins.
 9. **Set `keep`** wherever a hand holds or touches something, or the natural hand movement pulls it off the prop. Check the misses in the build log.
 10. **Build, test, compare.** Run Unity through `tools/unity/ClaudeQueue.cs` with `tools/scripts/unity_run.sh`, about a minute a round, and pair the stills with the clip using `tools/scripts/side_by_side.py`. Fix the worst first. Expect several rounds.
@@ -59,12 +61,16 @@ The movement is timed poses read off the clip by eye, then smoothed. Automatic t
 - Hanging props swing by their own weight and settle, and never fly out sideways. `tools/builder-parts.md` has the code.
 - Held up high in a big sleeve: fingers towards the viewer, palm down, so the hand shows.
 - Kneeling: knees land about a shin's length in front of the feet, so the feet roll over instead of sliding. The fall speeds up, then dips and settles.
+- Sitting: lean forward, sink about 12 mm too far, settle back. The hips go to a set height and the legs follow.
+- Climbing over something: astride for a moment, with the outside leg on the outside. Feet go up, across and down, round the hips and never through them.
+- Hands on a mouse, keys or table: placed to the millimetre with the code in `tools/builder-parts.md`. Take about 0.4 s to take hold or let go.
 - Fit hats, badges and holsters to the avatar's real shape with `tools/unity/AvatarSurface.cs` and `tools/scripts/render.py` before building.
 
 ## Before saying it's done
 
 1. Run `tools/scripts/hand_check.py` on the project and fix anything it marks.
 2. Look at the hands and forearms **close up and in motion**, not only in wide stills. Wide stills once let stiff, flipping hands get uploaded.
+   For sitting and climbing, check the `LowerLeg` line in the test log. 400 mm or more in one frame is a knee flipping.
    Do the same for anyone else in the scene: heads and necks must bend, and never go through collars.
    Step through every prop change and fast move at about 10 pictures a second. Put a floor in the pictures for anything on the ground, and use a first-person view for anything meant to be read.
 3. Run the test that switches between all the toggles.
