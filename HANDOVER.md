@@ -1,6 +1,6 @@
 # VRChat animation handover
 
-Everything Claude needs to turn a video clip into an avatar toggle: the method, the tools and the lessons learned over eleven toggles. Give it to Claude at the start of a chat.
+Everything Claude needs to turn a video clip into an avatar toggle: the method, the tools and the lessons learned over twelve toggles. Give it to Claude at the start of a chat.
 
 ## Start a chat
 
@@ -60,6 +60,7 @@ They’re together in [`tools/`](tools/README.md). Look there first. Copy what y
 | Starting point for a new toggle | `nobody-look/unity/Editor/NobodyLookBuilder.cs` | Cleanest copy of the engine, natural hands already in |
 | Starting point when props are held, passed or drunk from | `the-liquor/unity/Editor/LiquorBuilder.cs` | Same engine, plus reaching, hand-overs, a pocket, a table and a moving drink |
 | Kneeling, or paper, cards and other flat things held in one or both hands | `tools/builder-parts.md` | Code to add to a builder, with how to use it |
+| Something that hangs and swings: a rope, chain or bag | `tools/builder-parts.md` | Code to add to a builder. No phys bones needed |
 | Example of turning one builder into another | `the-liquor/analysis/extras/gen.py` | Renames everything, then adds `plan.cs` (prop timing) and `props.cs` (prop models) |
 | Body movement for talking scenes | `nobody-look/analysis/motion.py` | Poses go in, smooth motion comes out |
 | Body movement for dances | `napoleon-dance/analysis/` | Steps, moonwalk, floor moves, running, stage travel |
@@ -122,7 +123,8 @@ These came from a lot of feedback, and the newest builder does most of them alre
 | Dropping to the knees | Falls faster and faster, dips, then settles. Knees land about a shin in front of the feet, so the feet only roll over | Sinking at one speed, feet sliding |
 | Small held props | Turned about 30° in the hand, thumb over the front corner, fingers behind | Stuck flat to an open palm, or fingertips poking through |
 | Open hands | All the fingers spread | Ring and little finger folding in |
-| Big sleeves | Hands a little further out from the face and neck than in the clip | Gestures hidden inside the sleeve |
+| Big sleeves | Hands a little further out from the face and neck than in the clip. Holding something up: fingers towards the viewer, palm down | Gestures hidden inside the sleeve, props coming out through the cloth |
+| Hanging props | Heavy and well damped, up to about 50° of swing, then settling | Flying out sideways when lifted |
 
 When the camera in the clip moves, work out the camera first. Otherwise its movement gets mistaken for the performer’s.
 
@@ -209,6 +211,8 @@ Look at the hands close up, in motion, before calling it done. The stiff hands g
 - In the C# that `gen.py` puts together, a `//` comment in the middle of a long line hides the rest of the line. Use `/* */`.
 - When a hand has to reach something, don't trust the first pass. Wrist limits pull it off, so measure the miss and correct it (`miss` in the Liquor builder).
 - Don’t put a duplicate time in a pose table. The smoothing breaks.
+- When the clip cuts to someone else, check whose voice it is before doing the lip sync, and keep the performer's mouth shut for other people's lines.
+- If the performer's wide or raised eye is on the other side, swap the `_L` and `_R` face shapes in `face.py`.
 - Building again replaces the toggle, so anything changed by hand in the scene is lost.
 - After changing a prop or an outfit, run **Tools > Avatar Optimise > Compare before and after** and look at the close-ups. Simplifying to a fixed share once ate the leprechaun's legs and rounded off the trouser studs, so it now works to a distance limit.
 - Play mode brings Unity to the front. Ask before using it.

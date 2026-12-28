@@ -110,3 +110,34 @@ static Quaternion Sheet(Vector3 run, Vector3 near) { run.Normalize(); near = Vec
 - Make folds from bones and crumpling from a blend shape. Bend the bones a little even when it's open, since folds never go quite flat.
 - Anything pulled out of an envelope or pocket has to slide clear before it turns, or it cuts through.
 - Set `keep` from the same weights as `ONR` and `ONL`.
+
+## Things that hang and swing
+
+For a rope, chain, bag, lanyard or anything else that dangles from a fist. It's worked out once while building and saved as ordinary keys, so it costs nothing in game and needs no phys bones. It came from a finished, tested toggle.
+
+1. Model the prop with the grip at 0,0,0, the part inside the fist along x, and the rest hanging down -y. Weight it to a chain of bones, `Model`, `Mid` and `Low`, blending between them.
+2. In `PlanProps`, move a chain of points with the fist, frame by frame. `fist` is where the middle of the closed hand is, and `turn` is how the hand is turned from rest:
+
+```csharp
+const int Sub = 12; float e = dt / Sub; float[] ln = { .11f, .11f, .10f }; // length of each piece, in metres
+var x = new Vector3[4]; var old = new Vector3[4]; for (int k = 0; k < 4; k++) { x[k] = fist[0]; for (int j = 0; j < k; j++) x[k] += Vector3.down * ln[j]; old[k] = x[k]; }
+for (int f = 0; f < N; f++)
+{
+    var a = fist[Mathf.Max(0, f - 1)]; var b = fist[f];
+    for (int q = 1; q <= Sub; q++)
+    {
+        x[0] = Vector3.Lerp(a, b, q / (float)Sub);
+        for (int k = 1; k < 4; k++) { var v = (x[k] - old[k]) * Mathf.Exp(-9f * e); old[k] = x[k]; x[k] += v + Vector3.down * 9.8f * 1.5f * e * e; }
+        for (int it = 0; it < 10; it++) for (int k = 1; k < 4; k++) { var d = x[k] - x[k - 1]; var fix = d * (1 - ln[k - 1] / Mathf.Max(d.magnitude, 1e-5f)); if (k == 1) x[1] -= fix; else { x[k] -= fix * .5f; x[k - 1] += fix * .5f; } }
+    }
+    var along = turn[f] * Vector3.forward; // the way a handle runs through the fist
+    for (int k = 0; k < 3; k++) { var up = (x[k] - x[k + 1]).normalized; var ax = Vector3.ProjectOnPlane(along, up).normalized; R[k][f] = Quaternion.LookRotation(Vector3.Cross(ax, up), up); }
+}
+```
+
+3. `R[0]` turns `Model`. `Inverse(R[0]) * R[1]` turns `Mid`, and so on down. Store `Model` relative to the hand.
+
+- `9f` is the drag and `1.5f` the weight. With a drag of 3.4 and light weight, the rope flew out sideways when it was lifted fast.
+- It doesn't know about the body, so keep the hand's path clear of the legs.
+- **Getting it out:** hide it behind the thigh, grow it from nothing over 0.2 seconds while the hand is there, then bring the hand out wide.
+- **Holding it up:** point the fingers at the viewer with the palm down. With the fingers pointing up, a big sleeve swallows the hand and the prop comes out through the cloth.

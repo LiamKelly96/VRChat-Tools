@@ -36,7 +36,7 @@ The movement is timed poses read off the clip by eye, then smoothed. Automatic t
 2. **Write the body poses:** chest, lean, head turn, nod and tilt, knees, wrists, foot landings, place on the stage.
 3. **Write the hands separately:** shape, where the fingers point, where the palm faces. `HANDOVER.md` has the format.
 4. **Make the motion file.** Start from `nobody-look/analysis/motion.py` for talking scenes, or `napoleon-dance/analysis/` for dances.
-5. **Do the face** by eye with `mouth.txt` and `expr.txt`, then `face.py`.
+5. **Do the face** by eye with `mouth.txt` and `expr.txt`, then `face.py`. When the clip cuts away, check whose voice it is and keep the performer's mouth shut for other people's lines.
 6. **Do the sound** from the original, at the clip's own level. Check it with ffmpeg's `volumedetect`: a plain mono mix can come out 3 dB louder. Only use `tools/scripts/louder.py` if the user asks for a boost.
 7. **Make the builder** with a `gen.py`, using `the-liquor/analysis/extras/gen.py` as the example. Start from `LiquorBuilder.cs` if props are held, passed or drunk from, or `NobodyLookBuilder.cs` if not. For kneeling, or paper and other flat things, add the code in `tools/builder-parts.md`. List every existing toggle in its `Others`; the older builders don't need touching.
 8. **Plan the way back.** If the clip ends in a different pose from the start, add a few silent seconds so the loop joins.
@@ -55,6 +55,8 @@ The movement is timed poses read off the clip by eye, then smoothed. Automatic t
 - Props pass between hand, air and table within about 5 mm.
 - Flat props have straight fingers behind and the thumb in front. Nothing pokes through.
 - Something pulled out of something else slides clear before it turns.
+- Hanging props swing by their own weight and settle, and never fly out sideways. `tools/builder-parts.md` has the code.
+- Held up high in a big sleeve: fingers towards the viewer, palm down, so the hand shows.
 - Kneeling: knees land about a shin's length in front of the feet, so the feet roll over instead of sliding. The fall speeds up, then dips and settles.
 - Fit hats, badges and holsters to the avatar's real shape with `tools/unity/AvatarSurface.cs` and `tools/scripts/render.py` before building.
 
