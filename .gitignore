@@ -7,3 +7,4 @@ words.json
 __pycache__/
 *.wav
 *.mjpeg
+surface.bin

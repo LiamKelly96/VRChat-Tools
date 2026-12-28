@@ -1,6 +1,6 @@
 # VRChat animation handover
 
-Everything Claude needs to turn a video clip into an avatar toggle: the method, the tools and the lessons learned over nine toggles. Give it to Claude at the start of a chat.
+Everything Claude needs to turn a video clip into an avatar toggle: the method, the tools and the lessons learned over ten toggles. Give it to Claude at the start of a chat.
 
 ## Start a chat
 
@@ -45,6 +45,7 @@ Change these to suit you. They're good defaults.
 
 - Upload only when asked to, and as Private.
 - Never add a VRC Spatial Audio Source to a toggle. It makes the sound quiet. Use 2D sound at volume 1.
+- Keep the clip's own sound level, and only boost it when asked.
 - Every toggle goes in one Animations menu, and only one plays at a time.
 - Ask before deleting anything or making anything public.
 - Leave Unity out of Play mode when finished.
@@ -63,7 +64,10 @@ They’re together in [`tools/`](tools/README.md). Look there first. Copy what y
 | Body movement for dances | `napoleon-dance/analysis/` | Steps, moonwalk, floor moves, running, stage travel |
 | Lip sync and expressions | `nobody-look/analysis/face.py` | Reads `mouth.txt`, `expr.txt` and the sound |
 | Sheets of frames for studying a clip | `tools/scripts/sheet.py` | Any stretch, speed or crop |
-| Loud sound without shifting its timing | `tools/scripts/louder.py` | Has a gentler setting for music |
+| Loud sound without shifting its timing | `tools/scripts/louder.py` | Only when a boost is wanted. Has a gentler setting for music |
+| Seeing props without Unity | `tools/scripts/render.py` | Draws meshes in seconds, on the avatar's real shape if you have it |
+| Getting the avatar's real shape | `tools/unity/AvatarSurface.cs` | For fitting hats, badges and holsters. Never publish the file it makes |
+| Build and test in one go | `tools/scripts/unity_run.sh` | Stops if a script is broken, so the old version isn't built again |
 | Finding flipping forearms and bent wrists | `tools/scripts/hand_check.py` | Run it after every build |
 | Comparing stills with the clip | `tools/scripts/side_by_side.py` | Pairs them up by time |
 | Finding a natural grip for a small prop | `tools/unity/GripTest.cs` | Photographs several tries side by side in seconds |
@@ -87,7 +91,7 @@ The movement is written as timed poses read off the clip, then smoothed. Automat
    - Palm: f front, b back, u up, d down, l left, r right.
 4. **Run `motion.py`.** It smooths the poses, adds follow-through and writes the motion file.
 5. **Do the face.** Mark mouth shapes and expressions by eye, then run `face.py`. What you can see beats what you can hear.
-6. **Do the sound.** Cut it to match, make it loud with `louder.py` (about -7 to -10 LUFS) and check the timing hasn’t moved.
+6. **Do the sound.** Cut it to match and keep the clip's own level. When making it mono, average the two channels (`pan=mono|c0=0.5*c0+0.5*c1`) and compare `volumedetect` with the clip: plain `-ac 1` came out 3 dB louder. If a boost is wanted, use `louder.py` (about -7 to -10 LUFS) and check the timing hasn’t moved.
 7. **Make the builder** from the Nobody Look one. Change the names, parameter, menu entry and props. List every existing toggle in the new builder's `Others`. The older builders don't need changing or rebuilding: the newest one handles the switching both ways.
 8. **Protect prop contact.** In the builder, `keep` says when a hand is holding or touching something. Set it for those moments, or the natural hand movement will pull the hand off the prop.
 9. **Build, run the test, compare** stills with the clip at the same times using `side_by_side.py`, and fix the worst first. Expect several rounds, at about a minute each.
@@ -109,12 +113,15 @@ These came from a lot of feedback, and the newest builder does most of them alre
 | Stage | Travels where the performer does, really runs | Dancing or running on the spot |
 | Standing still | Hands rest on top of the thighs | Hands held out from the body |
 | Head | Tilt and nod, not only turning | Face always level |
+| Other people in the scene | Chest leans, neck bends, head settles last | Head and neck as one stiff piece, sliding through the collar |
 | Props | Swap between hand, air and table within about 5 mm | Props jumping |
 | Small held props | Turned about 30° in the hand, thumb over the front corner, fingers behind | Stuck flat to an open palm, or fingertips poking through |
 | Open hands | All the fingers spread | Ring and little finger folding in |
 | Big sleeves | Hands a little further out from the face and neck than in the clip | Gestures hidden inside the sleeve |
 
 When the camera in the clip moves, work out the camera first. Otherwise its movement gets mistaken for the performer’s.
+
+If the performer faces sideways, write the poses as if they faced the front, then turn the whole body with the `RYAW` channel. Turning only the chest and hips makes leans and head tilts go the wrong way. The builder's hip and foot sums assume a front view, so anything measured from the hips has to be turned as well.
 
 ## Working Unity
 
@@ -133,7 +140,7 @@ wait 3
 Tools/The Liquor/2 Test build and stills
 ```
 
-A whole round takes about a minute. Move the script out of `Assets` when the job is done.
+[`unity_run.sh`](tools/scripts/unity_run.sh) does all of this, and stops if a script is broken. A whole round takes about a minute. Move the script out of `Assets` when the job is done.
 
 By hand:
 
@@ -163,6 +170,8 @@ If Unity is the window you're using, menu presses are refused. Click on somethin
 4. After about 12 seconds it should say “Building Avatar”. It finishes in 1 to 3 minutes.
 5. Confirm the version number went up, then give the screen back.
 
+If the avatar list won't open, click the **Authentication** tab, then **Builder**, and try again. That also redraws the panel when it still shows the last upload.
+
 If the full-screen picture shows a big dark block over Unity, that's only another window being masked. Clicks still land. Check each one with a background screenshot of Unity's own window.
 
 ## Making a world instead
@@ -185,6 +194,8 @@ Look at the hands close up, in motion, before calling it done. The stiff hands g
 - A background screenshot of Unity can be old. Trust file times and logs, and have Unity report whether play mode is off.
 - If a script that edits the builders fails, stop there. Otherwise the old version gets built again.
 - Back up a toggle’s folder and the scene before a big change to it.
+- Check other people in the scene as closely as the avatar, **in motion**. A driver with a stiff neck once got uploaded with it poking through his collar, because only stills of him were checked. Give anyone who turns their head a chest and a bending neck, and measure the clipping over the whole clip.
+- In the C# that `gen.py` puts together, a `//` comment in the middle of a long line hides the rest of the line. Use `/* */`.
 - When a hand has to reach something, don't trust the first pass. Wrist limits pull it off, so measure the miss and correct it (`miss` in the Liquor builder).
 - Don’t put a duplicate time in a pose table. The smoothing breaks.
 - Building again replaces the toggle, so anything changed by hand in the scene is lost.

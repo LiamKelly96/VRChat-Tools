@@ -11,6 +11,9 @@ Every reusable tool, in one place. The sound, picture and check scripts take the
 | Compare stills with the clip, side by side | [`scripts/side_by_side.py`](scripts/side_by_side.py) |
 | Check for flipping forearms and bent wrists | [`scripts/hand_check.py`](scripts/hand_check.py) |
 | Find a natural grip for a small prop | [`unity/GripTest.cs`](unity/GripTest.cs) |
+| See props and check how they fit, without Unity | [`scripts/render.py`](scripts/render.py) |
+| Get an avatar's real shape for fitting props | [`unity/AvatarSurface.cs`](unity/AvatarSurface.cs) |
+| Refresh, build and test Unity in one command | [`scripts/unity_run.sh`](scripts/unity_run.sh) |
 | Film the toggles | [`unity/ClipFilmer.cs`](unity/ClipFilmer.cs) |
 | Turn the footage into a video for Discord | [`scripts/encode.sh`](scripts/encode.sh) |
 | Put the toggles in one submenu | [`unity/AnimationsMenu.cs`](unity/AnimationsMenu.cs) |
@@ -53,11 +56,26 @@ python3 side_by_side.py clip.mp4 stills.jpg preview_times.txt out.jpg --start 18
 python3 hand_check.py "path/to/your Unity project"
 
 bash encode.sh Started_Blasting 68.6 path/to/sound.ogg
+
+bash unity_run.sh "path/to/your Unity project" "Tools/The Liquor/1 Build and add to avatar" "Tools/The Liquor/2 Test build and stills"
 ```
 
 - `louder.py` reports how far the timing moved. It should be close to 0. Always start from the original sound.
 - `hand_check.py` reads the finished animations, so build the toggle first. It marks forearms that twist too far or flip, and wrists bent too far.
 - `encode.sh` runs inside `Film_Temp`, next to the footage, and aims to stay under Discord's 20 MB limit.
+
+- Only use `louder.py` when you want a boost. A toggle can keep the clip's own level.
+- `unity_run.sh` needs `ClaudeQueue.cs` in the project. It runs nothing if a script has errors, because Unity would run the old version instead.
+- `render.py` is a set of functions to import, not a command, and also needs numba:
+
+  ```python
+  from render import view, load
+  import cv2
+  avatar = [(v, t, (200, 200, 210), None) for name, v, t in load('surface.bin')]
+  cv2.imwrite('front.jpg', view(avatar, (0, 1.0, 1.6), (0, 1.0, 0), 26))  # camera, look at, field of view
+  ```
+
+  Add your own props to the list as (vertices, triangles, colour, normals or None).
 
 The toggles play their sound in 2D at full volume. Don't add a VRC Spatial Audio Source to them: that was what made them quiet in game.
 
@@ -137,6 +155,10 @@ Poses the left hand several ways around a small prop and photographs each one fr
 3. Run **Tools > Grip Test > Try grips** and open `GripTest/grips.jpg`.
 
 It was tidied up after its last run, so check it compiles the first time.
+
+### Avatar surface
+
+Put `AvatarSurface.cs` in any `Editor` folder, set the avatar's name at the top and run **Tools > Avatar Surface > Write surface**. It writes the shape of everything the avatar is wearing to `AvatarSurface/surface.bin`, for `render.py` to read. That's a copy of a paid avatar's shape, so don't publish it.
 
 ### Claude queue
 

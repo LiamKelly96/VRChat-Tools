@@ -21,6 +21,7 @@ If the clip, who to follow, the start and end, or the props aren't clear, ask on
 
 - Upload only when asked to, and always as Private.
 - Never add a VRC Spatial Audio Source. It makes the sound quiet. Use 2D sound at volume 1.
+- Keep the clip's own sound level. Only boost it if asked.
 - No preview videos unless asked. When asked: avatar only, with sound, no Unity windows.
 - Work from the clip supplied, not a YouTube copy.
 - Every toggle goes in the avatar's **Animations** submenu, and only one plays at a time.
@@ -36,10 +37,10 @@ The movement is timed poses read off the clip by eye, then smoothed. Automatic t
 3. **Write the hands separately:** shape, where the fingers point, where the palm faces. `HANDOVER.md` has the format.
 4. **Make the motion file.** Start from `nobody-look/analysis/motion.py` for talking scenes, or `napoleon-dance/analysis/` for dances.
 5. **Do the face** by eye with `mouth.txt` and `expr.txt`, then `face.py`.
-6. **Do the sound** with `tools/scripts/louder.py`, always from the original. The timing should move by about 0 ms.
+6. **Do the sound** from the original, at the clip's own level. Check it with ffmpeg's `volumedetect`: a plain mono mix can come out 3 dB louder. Only use `tools/scripts/louder.py` if the user asks for a boost.
 7. **Make the builder** with a `gen.py`, using `the-liquor/analysis/extras/gen.py` as the example. Start from `LiquorBuilder.cs` if props are held, passed or drunk from, or `NobodyLookBuilder.cs` if not. List every existing toggle in its `Others`; the older builders don't need touching.
 8. **Set `keep`** wherever a hand holds or touches something, or the natural hand movement pulls it off the prop. Check the misses in the build log.
-9. **Build, test, compare.** Run Unity through `tools/unity/ClaudeQueue.cs`, about a minute a round, and pair the stills with the clip using `tools/scripts/side_by_side.py`. Fix the worst first. Expect several rounds.
+9. **Build, test, compare.** Run Unity through `tools/unity/ClaudeQueue.cs` with `tools/scripts/unity_run.sh`, about a minute a round, and pair the stills with the clip using `tools/scripts/side_by_side.py`. Fix the worst first. Expect several rounds.
 
 ## What good looks like
 
@@ -51,11 +52,13 @@ The movement is timed poses read off the clip by eye, then smoothed. Automatic t
 - Sleeves don't hide the gesture. Move the hand out from the face if they do.
 - Held poses drift slightly. Hands at rest sit on top of the thighs.
 - Props pass between hand, air and table within about 5 mm.
+- Fit hats, badges and holsters to the avatar's real shape with `tools/unity/AvatarSurface.cs` and `tools/scripts/render.py` before building.
 
 ## Before saying it's done
 
 1. Run `tools/scripts/hand_check.py` on the project and fix anything it marks.
 2. Look at the hands and forearms **close up and in motion**, not only in wide stills. Wide stills once let stiff, flipping hands get uploaded.
+   Do the same for anyone else in the scene: heads and necks must bend, and never go through collars.
 3. Run the test that switches between all the toggles.
 4. Trust file times and logs over background screenshots of Unity, which can be old.
 5. If the avatar gets optimised on upload, run **Avatar Optimise > Compare before and after** and check the new props survived.
