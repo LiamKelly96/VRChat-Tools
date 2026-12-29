@@ -247,6 +247,40 @@ It needs `reach`, `miss`, `fistAt` and the `Hands` class from the paper section,
 - Take 0.35 to 0.45 s to take hold or let go. Quicker than that jerks.
 - **Mouse and keys:** the palm goes about 37 mm above the desk. Let the mouse drift 15 to 20 mm with pauses. For typing, bob each palm 6 mm about three times a second, out of step, hop sideways up to 22 mm, and curl the fingers by about 0.2.
 
+## A second performer
+
+Another humanoid character acting beside the avatar, with its own face. It came from a finished, tested toggle nearly four minutes long.
+
+1. Run `tools/unity/ActorProbe.cs` on the character. It needs to be a humanoid.
+2. Give the engine two more inputs: `BuildBodyClip(GameObject avatar, string file, bool actor)`. For the actor, there's no avatar descriptor, so use the head height plus 0.07 m for the eyes.
+3. At the end of each frame, just after the hips are laid down (`hips.t.rotation = Rr * ...`), the actor skips the muscles. Keep the local rotation of every joint below number 24 (the fingers start there), and the local position of the hips:
+
+```csharp
+if (actor) { if (pass == 3) { for (int i = 0; i < joints.Length; i++) jq[i][f] = joints[i].Value.t.localRotation; jp[f] = hips.t.localPosition; } /* then the same miss line as the avatar, read straight from the hand */ continue; }
+```
+
+4. Write those out as ordinary curves with `Motions.Add`, on `MyActor/Name/` plus each joint's path. Flip a rotation's sign when it's opposite to the one before.
+5. In the prefab, put a copy of the character under a parent. Size it on the parent. Take off everything except transforms, skinned meshes and phys bones. Some parts need others, so go round more than once.
+6. Its places are in metres divided by its size, and its steps in its own leg lengths. `acting.py` does this from `leg` and `scale`.
+7. Face shapes go on the same clip: `Motions.Add(("MyActor/Name/body", "blendShape.a", times, values))`.
+
+## Scene changes
+
+- Make the movement for each scene by itself and stack the tables. Smoothing across a cut makes everyone slide.
+- Give every set its own parent, switched on and off by the same clip as the sound: `("MySet", new[] { 0f, from, to, len }, new[] { 0f, 1f, 0f, 0f })`.
+- Skies and windows need a second material: black colour, the picture as the glow, reflections off. Then they look the same in any world.
+- Check the pictures 0.03, 0.1 and 0.2 seconds either side of every cut.
+- End with a second in the first scene's opening pose.
+
+**Sitting up high, or floating:** set `FREE` and `EXPL` to 1. `RH` is then the height of the hips, as a share of standing, and `FOOT` and `KNEE` say where the legs go from the hips. `RPITCH` and `ROLL` tip the whole body. In `acting.py` that's `sit=` and `float_=`.
+
+## Suits and other clothes that bend
+
+- Model them with `Skin` in `shapes.py`, around the avatar's resting T pose, and save them with `skins()`.
+- Make `bindposes` from the bones as they stand in the scene: `bone.worldToLocalMatrix * avatar.localToWorldMatrix`.
+- Set `bones` on the copy in the scene, not in the prefab, straight to the avatar's own bones. No bone proxies needed, fingers included.
+- Shrink or switch off whatever is underneath. Put it back in the reset clip as well.
+
 ## Moving parts and glowing parts of a set
 
 - Everything that stands still can share one object. Give each moving part (a sliding window, a chair) its own, under the same parent, with position and rotation curves from the motion file.

@@ -73,6 +73,30 @@ def torus(m,c,ax,R,r,col,a0=0,a1=360,seg=36,ring=10,sq=1,tag=0):
     for i in range(seg):
         for j in range(ring): k=i*q+j;T+=[(k,k+1,k+q),(k+1,k+q+1,k+q)]
     m.add(V,T,col,N,tag=tag)
+# ---- things that bend with a body: tubes along the bones. Every ring says which bones move it, so sleeves and legs bend at the joints. Call skins() after save()
+class Skin:                                                      # s=Skin(['Hips','LeftUpperArm',...]); s.ring([(centre, axis across, axis up, radius across, radius up, {bone: weight}), ...],'colour'); s.solid(lambda m: box(m,...),'Chest')
+    def __init__(s,names): s.names=names;s.m=M();s.w=[]
+    def ring(s,rows,col,seg=14,cap=(True,True)):                                            # rows: centre, axis across, axis up, radius across, radius up, {bone: weight}
+        n=len(rows);V=[];N=[];T=[];W=[]
+        for c_,a,u,ra,ru,w in rows:
+            for j in range(seg+1): q=2*np.pi*j/seg;V.append(np.array(c_)+np.array(a)*np.cos(q)*ra+np.array(u)*np.sin(q)*ru);W.append(w)
+        for i in range(n-1):
+            for j in range(seg): k=i*(seg+1)+j;T+=[(k,k+1,k+seg+1),(k+1,k+seg+2,k+seg+1)]
+        V=np.array(V);C=np.repeat(np.array([r[0] for r in rows],float),seg+1,0);N=norms(V,np.array(T))
+        for i in range(n): N[i*(seg+1)]=N[i*(seg+1)+seg]=N[i*(seg+1)]+N[i*(seg+1)+seg]
+        N*=np.where((N*(V-C)).sum(1)<0,-1,1)[:,None];s.m.add(V,T,col,N);s.w+=W
+        for e,on in((0,cap[0]),(n-1,cap[1])):
+            if on: k=e*(seg+1);d=np.array(rows[e][0],float)-np.array(rows[1 if e==0 else n-2][0],float);d/=np.linalg.norm(d)+1e-9;s.m.add(np.vstack([V[k:k+seg+1],[rows[e][0]]]),[(j,j+1,seg+1) for j in range(seg)],col,np.tile(d,(seg+2,1)));s.w+=[rows[e][5]]*(seg+2)
+    def solid(s,f,bone): k=s.m.k;f(s.m);s.w+=[{bone:1}]*(s.m.k-k)
+def skins(path,worn):                                              # adds {name: Skin} to the file save() wrote, with four bones a point
+    o=json.load(open(path+'_props.json'));f=lambda x,n=5:np.round(x,n).ravel().tolist()
+    for nm,S in worn.items():
+        V,N,U,I=S.m.get();N=N/np.maximum(np.linalg.norm(N,axis=1),1e-9)[:,None];assert len(S.w)==len(V);bi=np.zeros((len(V),4),int);bw=np.zeros((len(V),4))
+        for i,w in enumerate(S.w):
+            q=sorted(((v,S.names.index(k)) for k,v in w.items() if v>1e-3),reverse=True)[:4];t=sum(v for v,_ in q)
+            for j,(v,k) in enumerate(q): bi[i,j]=k;bw[i,j]=v/t
+        o['parts'].append(dict(name=nm,v=f(V),n=f(N,3),u=f(U),d=[],w=f(bw,3),b=bi.ravel().tolist(),t=I.ravel().tolist(),shapes=S.names));print(nm,len(I),'triangles',len(S.names),'bones')
+    json.dump(o,open(path+'_props.json','w'),separators=(',',':'))
 def items(parts,at={}):                                           # for render.view: the parts in their real colours, moved to where "at" says
     S=len(atlas);o=[]
     for nm,m in parts.items(): V,N,U,I=m.get();o.append((V+np.array(at.get(nm,(0,0,0)),float),I,atlas[np.clip(((1-U[:,1])*S).astype(int),0,S-1),np.clip((U[:,0]*S).astype(int),0,S-1)].astype(float),N))

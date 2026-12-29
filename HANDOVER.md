@@ -1,6 +1,6 @@
 # VRChat animation handover
 
-Everything Claude needs to turn a video clip into an avatar toggle: the method, the tools and the lessons learned over thirteen toggles. Give it to Claude at the start of a chat.
+Everything Claude needs to turn a video clip into an avatar toggle: the method, the tools and the lessons learned over fourteen toggles. Give it to Claude at the start of a chat.
 
 ## Start a chat
 
@@ -62,6 +62,10 @@ They’re together in [`tools/`](tools/README.md). Look there first. Copy what y
 | Kneeling, or paper, cards and other flat things held in one or both hands | `tools/builder-parts.md` | Code to add to a builder, with how to use it |
 | Something that hangs and swings: a rope, chain or bag | `tools/builder-parts.md` | Code to add to a builder. No phys bones needed |
 | A stick, cane or pointer, held in either hand or both, passed over, or touching an exact spot | `tools/builder-parts.md` | Code to add to a builder, with how to use it |
+| A second character performing beside the avatar, scene changes with a set for each, sitting up high, or floating | `tools/builder-parts.md` | Code to add to a builder, with how to use it |
+| Movement for long clips or several performers | `tools/scripts/acting.py` | Short rows of poses and named hand shapes. Feet step by themselves |
+| Clothes and suits that bend with the body | `tools/scripts/shapes.py` | `Skin` and `skins()` |
+| Checking a character before using it as the second performer | `tools/unity/ActorProbe.cs` | Bones, and what each face shape really does |
 | Posters, charts and signs for props | `tools/scripts/paint.py` | Paints original animals, people and objects from simple shapes |
 | Modelling props without Blender | `tools/scripts/shapes.py` | Simple shapes in, files the builder can load out |
 | A room with a window, desk, PC and rolling chair | `tools/scripts/room_set.py` | Ready to use. The window slides, the screen lights up and the chair rolls |
@@ -212,6 +216,10 @@ Look at the hands close up, in motion, before calling it done. The stiff hands g
 
 **Mistakes not to repeat**
 
+- Look at a second character's face shapes with `ActorProbe.cs` before planning the lip sync. A borzoi's "mouth" shapes turned out to wave its whole snout.
+- Measure how near a long nose, hat or prop comes to the other performer over the whole clip, and pull it in or step back where it touches.
+- Baggy sleeves and trousers won't fit inside a suit. Switch those clothes off for the scene, and back on in the reset clip too.
+- Piping a script into `head` can stop it before it has written all its files. The next build then used an old one. Write to a file and read that.
 - Put a floor in the test pictures for anything on the ground, and a first-person view for anything meant to be read.
 - Step through every prop change about 10 pictures a second **before** uploading. A letter that cut through its envelope for a moment was only spotted afterwards.
 - A background screenshot of Unity can be old. Trust file times and logs, and have Unity report whether play mode is off.

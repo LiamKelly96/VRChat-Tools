@@ -14,6 +14,8 @@ Every reusable tool, in one place. The sound, picture and check scripts take the
 | See props and check how they fit, without Unity | [`scripts/render.py`](scripts/render.py) |
 | Paint a poster, chart or sign for a prop | [`scripts/paint.py`](scripts/paint.py) |
 | Model props in Python, without Blender | [`scripts/shapes.py`](scripts/shapes.py) |
+| Write movement for a long clip, or for several performers | [`scripts/acting.py`](scripts/acting.py) |
+| Check a character before using it as a second performer | [`unity/ActorProbe.cs`](unity/ActorProbe.cs) |
 | Get a ready-made room: window, desk, PC and chair | [`scripts/room_set.py`](scripts/room_set.py) |
 | Get an avatar's real shape for fitting props | [`unity/AvatarSurface.cs`](unity/AvatarSurface.cs) |
 | Refresh, build and test Unity in one command | [`scripts/unity_run.sh`](scripts/unity_run.sh) |
@@ -76,6 +78,8 @@ bash unity_run.sh "path/to/your Unity project" "Tools/The Liquor/1 Build and add
 - `unity_run.sh` needs `ClaudeQueue.cs` in the project. It runs nothing if a script has errors, because Unity would run the old version instead.
 - `paint.py` is a set of functions to import. The example at the top of the file draws a simple body.
 - `shapes.py` is a set of functions to import too: boxes, cylinders, lathed shapes and rings, saved in the form the builders load. The example is at the top of the file.
+- `shapes.py` also has `Skin`, for suits and clothes that bend with the body.
+- `acting.py` is a set of functions to import. It turns short rows of poses into the motion table, with named hand shapes and feet that step by themselves. It made both performers of a four-minute toggle.
 - `room_set.py` makes a whole room in one go: `python3 room_set.py my-toggle/unity/my check.jpg`. It uses `shapes.py`, and needs numba only for the check picture.
 - `render.py` is a set of functions to import, not a command, and also needs numba:
 
