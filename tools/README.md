@@ -14,6 +14,7 @@ Every reusable tool, in one place. The sound, picture and check scripts take the
 | See props and check how they fit, without Unity | [`scripts/render.py`](scripts/render.py) |
 | Paint a poster, chart or sign for a prop | [`scripts/paint.py`](scripts/paint.py) |
 | Model props in Python, without Blender | [`scripts/shapes.py`](scripts/shapes.py) |
+| Read lip shapes off the picture | [`scripts/mouths.py`](scripts/mouths.py) |
 | Write movement for a long clip, or for several performers | [`scripts/acting.py`](scripts/acting.py) |
 | Check a character before using it as a second performer | [`unity/ActorProbe.cs`](unity/ActorProbe.cs) |
 | Get a ready-made room: window, desk, PC and chair | [`scripts/room_set.py`](scripts/room_set.py) |

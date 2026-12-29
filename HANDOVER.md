@@ -66,6 +66,7 @@ They’re together in [`tools/`](tools/README.md). Look there first. Copy what y
 | Movement for long clips or several performers | `tools/scripts/acting.py` | Short rows of poses and named hand shapes. Feet step by themselves |
 | Clothes and suits that bend with the body | `tools/scripts/shapes.py` | `Skin` and `skins()` |
 | Checking a character before using it as the second performer | `tools/unity/ActorProbe.cs` | Bones, and what each face shape really does |
+| Reading lips off the picture for lip sync | `tools/scripts/mouths.py` | Follows each mouth and lays it out in strips, 8 pictures a second |
 | Posters, charts and signs for props | `tools/scripts/paint.py` | Paints original animals, people and objects from simple shapes |
 | Modelling props without Blender | `tools/scripts/shapes.py` | Simple shapes in, files the builder can load out |
 | A room with a window, desk, PC and rolling chair | `tools/scripts/room_set.py` | Ready to use. The window slides, the screen lights up and the chair rolls |
@@ -216,6 +217,9 @@ Look at the hands close up, in motion, before calling it done. The stiff hands g
 
 **Mistakes not to repeat**
 
+- Lip sync from the sound alone moves the wrong person's mouth, and misses silent smiles. In close-ups, read the lips off the picture with `mouths.py`, for everyone in the shot, and let the sound fill in only what can't be seen.
+- Set `preloadAudioData` on long sounds. Otherwise the first play can start late, and every mouth is out until it loops.
+- Anything put on a second performer has to be added after her avatar parts are stripped off, or it's stripped too.
 - Look at a second character's face shapes with `ActorProbe.cs` before planning the lip sync. A borzoi's "mouth" shapes turned out to wave its whole snout.
 - Measure how near a long nose, hat or prop comes to the other performer over the whole clip, and pull it in or step back where it touches.
 - Baggy sleeves and trousers won't fit inside a suit. Switch those clothes off for the scene, and back on in the reset clip too.
