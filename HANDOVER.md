@@ -2,6 +2,8 @@
 
 Everything Claude needs to turn a video clip into an avatar toggle: the method, the tools and the lessons learned over fourteen toggles. Give it to Claude at the start of a chat.
 
+For everything else to do with avatars (models, poses, props, outfits, Quest versions), use [HANDOVER-AVATARS.md](HANDOVER-AVATARS.md).
+
 ## Start a chat
 
 Paste this in, attach your clip, and fill in the brackets:

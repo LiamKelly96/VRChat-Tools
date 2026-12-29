@@ -8,7 +8,8 @@ Turn a video clip into an animation your VRChat avatar performs, with face, hand
 
 | | |
 |---|---|
-| [HANDOVER.md](HANDOVER.md) | The whole method. Give this to Claude first |
+| [HANDOVER.md](HANDOVER.md) | Turning a clip into an animation. Give this to Claude first |
+| [HANDOVER-AVATARS.md](HANDOVER-AVATARS.md) | Making and changing avatars: models, poses, props, outfits, Quest versions and uploads |
 | [Skills](#add-the-skills) | Instructions Claude loads by itself when the job fits |
 | [tools/](tools/README.md) | Scripts for studying clips, sound, checking hands, filming, and making avatars lighter |
 | [tools/world/](tools/world/README.md) | Doors, mirrors, seats, checks and light baking for worlds. Not tested in Unity yet |
@@ -36,6 +37,7 @@ The examples were made for the Chiffon avatar. On a different one, the first job
 | Skill | For |
 |---|---|
 | [vrchat-animation-toggle](.claude/skills/vrchat-animation-toggle/SKILL.md) | Turning a clip into an avatar toggle, or changing one |
+| [vrchat-avatar-making](.claude/skills/vrchat-avatar-making/SKILL.md) | Making and changing avatars, and Quest versions |
 | [vrchat-world-building](.claude/skills/vrchat-world-building/SKILL.md) | Making, fixing and optimising worlds, and Quest versions |
 
 - **Claude Code:** they load by themselves when you work in a clone of this repo. To have them everywhere, copy the folders from `.claude/skills/` into `.claude/skills/` in your home folder.

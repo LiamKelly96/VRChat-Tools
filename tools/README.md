@@ -27,6 +27,10 @@ Every reusable tool, in one place. The sound, picture and check scripts take the
 | Make a cut-down copy of an avatar, with one outfit | [`unity/AvatarCutdown.cs`](unity/AvatarCutdown.cs) |
 | Make avatars lighter as they upload | [`unity/AvatarOptimise.cs`](unity/AvatarOptimise.cs) with [`AvatarMeshSimplify.cs`](unity/AvatarMeshSimplify.cs) |
 | Find out what makes an avatar heavy | [`unity/AvatarReport.cs`](unity/AvatarReport.cs) |
+| Change a model's shape without Blender | [`scripts/fbx.py`](scripts/fbx.py) |
+| See what's in a model: bones, weights, face shapes | [`scripts/fbx_model.py`](scripts/fbx_model.py) |
+| Draw a model with its texture, without Unity | [`scripts/fbx_draw.py`](scripts/fbx_draw.py) |
+| Test build and upload an avatar, PC or Quest | [`unity/AvatarUpload.cs`](unity/AvatarUpload.cs) |
 | Let Claude run Unity from text files | [`unity/ClaudeQueue.cs`](unity/ClaudeQueue.cs) |
 | Build, check, bake or convert any VRChat world | [`world/`](world/README.md) |
 
@@ -81,6 +85,7 @@ bash unity_run.sh "path/to/your Unity project" "Tools/The Liquor/1 Build and add
 - `shapes.py` is a set of functions to import too: boxes, cylinders, lathed shapes and rings, saved in the form the builders load. The example is at the top of the file.
 - `shapes.py` also has `Skin`, for suits and clothes that bend with the body.
 - `acting.py` is a set of functions to import. It turns short rows of poses into the motion table, with named hand shapes and feet that step by themselves. It made both performers of a four-minute toggle.
+- `fbx.py` is a set of functions to import: read a binary FBX, change its points, save it. `python3 fbx_model.py model.fbx` lists what's inside one, and `python3 fbx_draw.py model.fbx texture.png out.jpg` draws it from four sides. Drawing needs numba.
 - `room_set.py` makes a whole room in one go: `python3 room_set.py my-toggle/unity/my check.jpg`. It uses `shapes.py`, and needs numba only for the check picture.
 - `render.py` is a set of functions to import, not a command, and also needs numba:
 
@@ -175,6 +180,19 @@ It was tidied up after its last run, so check it compiles the first time.
 ### Avatar surface
 
 Put `AvatarSurface.cs` in any `Editor` folder, set the avatar's name at the top and run **Tools > Avatar Surface > Write surface**. It writes the shape of everything the avatar is wearing to `AvatarSurface/surface.bin`, for `render.py` to read. That's a copy of a paid avatar's shape, so don't publish it.
+
+### Avatar upload
+
+Uploads from a menu, so the SDK panel doesn't need clicking and Unity can stay in the background. It checks the scene, platform, avatar name and upload ID first, and stops if any are wrong.
+
+1. Put `AvatarUpload.cs` in any `Editor` folder.
+2. Write `AvatarUpload/target.txt`. The settings are listed at the top of the script.
+3. Open the avatar's scene, and **VRChat SDK > Show Control Panel**. You have to be signed in there.
+4. Run **Tools > Avatar Upload > 1 Check**, **2 Test build**, then **3 Upload**. Results go in `AvatarUpload/log.txt`.
+
+**4 Set visibility** makes it public or private. An upload never changes that by itself, and a new avatar always starts private.
+
+The first two steps have been run in Unity. The last two are the same code as the script that uploaded a finished avatar, but haven't been run from this file yet.
 
 ### Claude queue
 
