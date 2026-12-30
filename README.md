@@ -10,9 +10,11 @@ Turn a video clip into an animation your VRChat avatar performs, with face, hand
 |---|---|
 | [HANDOVER.md](HANDOVER.md) | Turning a clip into an animation. Give this to Claude first |
 | [HANDOVER-AVATARS.md](HANDOVER-AVATARS.md) | Making and changing avatars: models, poses, props, outfits, Quest versions and uploads |
+| [HANDOVER-WORLDS.md](HANDOVER-WORLDS.md) | Making and changing worlds: building from code, checks, and what goes wrong |
 | [Skills](#add-the-skills) | Instructions Claude loads by itself when the job fits |
 | [tools/](tools/README.md) | Scripts for studying clips, sound, checking hands, filming, and making avatars lighter |
-| [tools/world/](tools/world/README.md) | Doors, mirrors, seats, checks and light baking for worlds. Not tested in Unity yet |
+| [tools/world/](tools/world/README.md) | Doors, mirrors, seats, checks and light baking for worlds. Partly tested in Unity |
+| [tools/world-art/](tools/world-art/README.md) | Models, painted textures, characters and moving water, made from code |
 
 And three finished toggles to start from:
 

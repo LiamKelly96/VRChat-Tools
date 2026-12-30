@@ -22,7 +22,7 @@ public static class WorldPhotos
             string V(Vector3 v) => string.Format(ci, "{0:0.##},{1:0.##},{2:0.##}", v.x, v.y, v.z);
             File.WriteAllLines(List, new[] { "front", "right", "back", "left" }.Select((n, i) => n + "; " + V(p) + "; " + V(p + q * Quaternion.Euler(0, i * 90, 0) * Vector3.forward * 3) + "; 70"));
         }
-        var g = new GameObject("World Tools camera") { hideFlags = HideFlags.HideAndDontSave }; var cam = g.AddComponent<Camera>(); cam.enabled = false; cam.nearClipPlane = .03f; cam.farClipPlane = 1000; int n0 = 0;
+        var g = new GameObject("World Tools camera") { hideFlags = HideFlags.HideAndDontSave }; var cam = g.AddComponent<Camera>(); cam.enabled = false; cam.nearClipPlane = .03f; cam.farClipPlane = 2100; int n0 = 0;
         var rt = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = 4 }; var tex = new Texture2D(width, height, TextureFormat.RGB24, false); cam.targetTexture = rt;
         try
         {

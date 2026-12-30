@@ -2,7 +2,7 @@
 
 A folder you drop into any VRChat world project. It adds ready-made doors, mirrors, seats and so on, and does the checks, light baking and Quest version. It isn't tied to any one world.
 
-> **Not tested yet.** The code is written and read through, but hasn't been run in Unity. Try it in a new or copied project first, and expect a fix or two. Delete this note once it has been through the [first run](#first-run).
+> **Partly tested.** It compiles, and World health, Take photos, Walk the routes, Where the triangles go and Recompile have all been used on a finished world. The items under **Add**, the light baking and the Quest version haven't been run yet, so expect a fix or two there and go through the [first run](#first-run).
 
 ## Install
 
@@ -37,6 +37,8 @@ Reports go to `WorldTools_Reports/` in the project folder, where Claude can read
 | Check > World health | Triangles, textures, lights, and things to look at such as unsynced pickups or mirrors left on | No |
 | Check > List everything | One line per object, for reading a scene without opening it | No |
 | Check > Models | Parts that float without touching anything, and faces that flicker | No |
+| Check > Walk the routes | Walks the paths listed in `walk_routes.txt` and says where you'd get stuck or fall through. Run it once to get an empty list | No |
+| Check > Where the triangles go | Every model by weight, heaviest first | No |
 | Take photos | Pictures from any place, listed in `photos.txt` | No |
 | Fix flickering boxes | Pulls overlapping faces apart by 3 mm | Yes, with undo |
 | Simplify the selected meshes | Lighter copies at half or a quarter. The originals stay | Yes, with undo |

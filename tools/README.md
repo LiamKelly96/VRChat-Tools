@@ -33,6 +33,8 @@ Every reusable tool, in one place. The sound, picture and check scripts take the
 | Test build and upload an avatar, PC or Quest | [`unity/AvatarUpload.cs`](unity/AvatarUpload.cs) |
 | Let Claude run Unity from text files | [`unity/ClaudeQueue.cs`](unity/ClaudeQueue.cs) |
 | Build, check, bake or convert any VRChat world | [`world/`](world/README.md) |
+| Make models, painted textures, characters and water from code | [`world-art/`](world-art/README.md) |
+| Look at lots of pictures on one sheet, or crop into them | [`scripts/photo_sheet.py`](scripts/photo_sheet.py) |
 
 ## Starting files for a new animation
 
@@ -207,5 +209,7 @@ It saves clicking and screenshots, so it uses far fewer tokens. It works while U
 ## Tools for worlds
 
 **[World Tools](world/README.md)** works in any world project. Start there.
+
+**[World Art](world-art/README.md)** makes the look: models, textures, characters and water. It works in any world project too.
 
 For Plex and YouTube in a ProTV world, see [Lantern Panels](https://github.com/LiamKelly96/Lantern-Panels).

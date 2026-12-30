@@ -3,3 +3,4 @@
 *.jpg binary
 *.zip binary
 *.gz binary
+*.bytes binary
