@@ -48,6 +48,7 @@ Reports go to `WorldTools_Reports/` in the project folder, where Claude can read
 | Make Quest version of this scene | Saves a second scene with mobile materials, smaller mirrors and no realtime shadows | Makes a new scene |
 | Mouse is stuck | Frees the Scene view when it acts as if a mouse button is still held. It also does it by itself. Windows only for the automatic part | No |
 | Save a safety copy of the scene | A dated copy in `SceneBackups/`, without saving the scene itself | No |
+| Upload > Check, Test build, Upload | Uploads from a menu, using the world named in `WorldUpload/target.txt`, and only if everything matches. Keeps the name, picture and who can see it. You have to be signed in and have accepted VRChat's ownership message yourself. Needs SDK 3.10 | No |
 | Recompile Udon scripts | Rebuilds the Udon programs and says whether there are errors | No |
 
 **Quest version:** the PC scene stays as it is. Custom shaders and cut-out materials are left alone and listed in `quest.txt`, so check those on a headset. If you try to upload the wrong scene for a platform, it asks first.

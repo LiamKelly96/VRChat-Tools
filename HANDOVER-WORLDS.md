@@ -83,8 +83,22 @@ People like to nudge a tree or a fence themselves, and a rebuild would undo it.
 - Anything everyone should see the same, like weather or events, can be worked out from the network time. Then there's nothing to sync.
 - To tint one object from Udon, use a `MaterialPropertyBlock` and a colour property the shader really has. A missing one does nothing, without any error.
 - When something changes the look of a synced object, sync the choice and have everyone dress it from that.
+- Making lighter far versions of models built from many small parts can lose whole parts. Photograph each next to the original. Leaving small things out when they're tiny is safe.
 - Deleting a synced or clickable object can leave an empty entry on the scene descriptor's network ID list, and then the world doesn't start. Take empty entries off `NetworkIDCollection` in the same step.
 - New scripts need a program asset before the build can use them.
+
+## Quests and stories
+
+- Keep the story in a data file, with who says what and who stands where at each step. Then a new quest is mostly writing.
+- Give everyone their own progress. Switch people on and off for each player instead of moving them, and only while nobody's looking.
+- Only count a conversation once it's been heard to the end.
+- Put a way to start over in the menu, or nobody can test it twice.
+- Write a script that plays every quest from start to finish, and run it after each change.
+- If somebody can be in two places, take them out of the first one a step early, while the player is far away. Otherwise they're seen twice.
+- When quests can be done in any order, check every line that sends the player to somebody else. They may have been already.
+- When somebody has lines in two quests, pick the main story first and let the next click give the other. Test it by clicking until the line you want comes up.
+- Swapping people only when the player is far away gets stuck if their two places are close together. Also let it happen when they're behind the player.
+- For deliveries, take the cheapest first, never take anything marked as a favourite, and keep count between visits.
 
 ## Checking
 
