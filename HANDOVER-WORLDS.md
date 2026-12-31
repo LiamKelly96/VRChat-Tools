@@ -83,6 +83,7 @@ People like to nudge a tree or a fence themselves, and a rebuild would undo it.
 - Anything everyone should see the same, like weather or events, can be worked out from the network time. Then there's nothing to sync.
 - To tint one object from Udon, use a `MaterialPropertyBlock` and a colour property the shader really has. A missing one does nothing, without any error.
 - When something changes the look of a synced object, sync the choice and have everyone dress it from that.
+- Deleting a synced or clickable object can leave an empty entry on the scene descriptor's network ID list, and then the world doesn't start. Take empty entries off `NetworkIDCollection` in the same step.
 - New scripts need a program asset before the build can use them.
 
 ## Checking
