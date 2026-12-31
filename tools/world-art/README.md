@@ -13,6 +13,7 @@ Makes the look of a world from code: rounded models, painted textures for each o
 | [`unity/WorldArt`](unity/WorldArt) | Models, water, waterfalls and shaders for Unity | VRChat Worlds SDK |
 | [`paint`](paint) | Unwraps each model, works out its shading and paints it | Python with numpy and Pillow, and g++ |
 | [`sculpt`](sculpt) | Sculpts characters and props as one soft skin, with bones and blinking | Python with numpy, scipy, scikit-image and Pillow, and g++ |
+| [`sky`](sky) | Sculpts clouds and works out their light from three sides, for a sky shader of your own. `python3 sky/clouds.py out_folder`. Red is light from above, green from the right, blue from the left, and alpha is how solid the cloud is | Python with numpy and Pillow, and g++ |
 | [`pictures`](pictures) | Makes the pictures for water, falls, spray and leaves again. They're already in `unity/` | Python with numpy, scipy and Pillow |
 
 ## Try it

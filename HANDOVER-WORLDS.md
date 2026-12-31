@@ -59,6 +59,8 @@ People like to nudge a tree or a fence themselves, and a rebuild would undo it.
 - Small things need more detail for their size. Draw anything under half a metre at ten times the size and shrink it when it's saved (`Kit.Small` in World Art). It's the easiest way to stop tackle, cups and tools looking blurry.
 - Give each item in a set its own shape and story, not just its own colour. A row of recoloured drums looks unfinished.
 - Turned shapes have flat caps on their ends. Anything set into the front, like a dial or a fan, has to sit in front of the cap or it can't be seen.
+- **Colours leaking between parts** means the pieces are too close together in the texture. Leave at least 4 dots of each piece's own colour round it, more on bigger textures, and line pieces up with 4-dot blocks, because that's how textures are squashed. `bake.py` does this. For models already in a scene, `bake.py --respace` writes a `.move` file for each one, saying where every piece was and is now. Applying it to the meshes needs a small script of your own.
+- Shrinking a mesh also slides the paint. Set how far it may slide much smaller than a dot of texture.
 - Tiling materials look cheap up close. Give each model its own unwrapped texture, with the shading painted in.
 - Look at a model from behind and underneath as well. That's where most of the faults were.
 - When you shrink a picture whose transparency holds something else, such as glow, resize each channel by itself. Otherwise the clear parts wipe out the colours, and the bumps and shine come out flat.
@@ -71,12 +73,29 @@ People like to nudge a tree or a fence themselves, and a rebuild would undo it.
 - Check labels from where a customer stands. They can end up inside a counter.
 - Leave room for every item in the game, not just the ones a new player owns. Test it with everything unlocked.
 
+## Money and levels
+
+- Work it out with a simulation before touching the prices: how long to each level, and how much someone has then. Aim for each new thing to be affordable at about the level that unlocks it.
+- Check quests, awards and chests as well as the main way of earning. Here they were most of the problem.
+- After changing what something pays, search the dialogue for the old number.
+
+## Sky
+
+- Clouds look best as real shapes, lit from above, the right and the left, and saved as three greys. The shader mixes them by where the sun is, so one picture works all day. [`sky/clouds.py`](tools/world-art/sky) draws them.
+- Blend the bottom of the sky into the fog colour. Otherwise islands fading into the fog glow against dark clouds.
+
+## Sound
+
+- [FreePD](https://freepd.com) for music, and Freesound filtered to CC0 for sounds, need no credit. Write down where each came from anyway.
+- Keep the same file names when swapping sounds, and nothing in the scene has to change.
+- Stream long music, keep long loops compressed, and give players a volume setting that's remembered.
+
 ## Udon
 
 - **Menus in VR need a pointer.** A panel that only answers to a fingertip feels broken. Lay a see-through canvas with a `VRCUiShape` and ordinary buttons over it. Keep it on the Default layer, with each button calling the script through `SendCustomEvent`.
 - Size panels to the player's eye height, so they're in reach for small and tall avatars.
 - Objects held in VR should stay how they were grabbed. Only move them for desktop players.
-- Things pinned to the view, like a map or a fight bar, belong in `PostLateUpdate`, or they lag behind.
+- Things pinned to the view, like a map or a fight bar, belong in `PostLateUpdate`, or they lag behind. On a desktop, pin them to `VRCCameraSettings.ScreenCamera`, not the player's head, or they float in front of the avatar in third person. Give them `ZTest Always` and a late render queue so scenery can't cover them.
 - A seat needs `disableStationExit`, or pressing a move key throws the player out. That matters for anything they drive.
 - Shader IDs kept in a field break when scripts reload. Mark them `[System.NonSerialized]`.
 - Colours sent to a mesh, text or shader from code need `.linear`.
@@ -106,9 +125,10 @@ People like to nudge a tree or a fence themselves, and a rebuild would undo it.
 2. **Fix what a screenshot shows everywhere it happens**, not only in that spot.
 3. **Walk the routes** with a script. It finds lips, gaps and blocked doors that pictures don't.
 4. **Play it by script:** do the main thing in the game, press every menu page, ride every lift, and count errors.
-5. **Check the time on a report or picture** before judging it. An old one looks just like a failed fix.
-6. **Count triangles before and after.** Rounder shapes nearly doubled them on two islands without anyone noticing. Small balls don't need many sides.
-7. Say what was only tested in the editor. A headset, a second player and a rejoin all need real people.
+5. **Update the tests when a menu changes.** A test that presses buttons by number fails quietly when they're renumbered.
+6. **Check the time on a report or picture** before judging it. An old one looks just like a failed fix.
+7. **Count triangles before and after.** Rounder shapes nearly doubled them on two islands without anyone noticing. Small balls don't need many sides.
+8. Say what was only tested in the editor. A headset, a second player and a rejoin all need real people.
 
 ## Download size
 

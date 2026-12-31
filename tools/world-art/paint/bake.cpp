@@ -37,7 +37,7 @@ struct Bvh{struct N{V3 lo,hi;int a,n;};vector<N> n;vector<int> ix;const vector<V
 };
 static V3 hemi(V3 n,F a,F b){F r=sqrtf(a),p=6.2831853f*b;V3 t=norm(cross(fabsf(n.y)>.9f?V3(1,0,0):V3(0,1,0),n)),w=cross(n,t);return norm(t*(r*cosf(p))+w*(r*sinf(p))+n*sqrtf(max(0.f,1-a)));}
 struct Edge{V3 a,b,n;};
-struct Chart{vector<int> t;int shape;V3 N,T,B;bool rolled;F x0,y0,w,h;F s=1;F su,sv;int px,py,pw,ph,page;bool rot;int mat;vector<Edge> e;F open,fill=1;uint32_t seed;};
+struct Chart{int lock=-1,oldPage=0;F o0=0,o1=0,o2=0,o3=0;vector<int> t;int shape;V3 N,T,B;bool rolled;F x0,y0,w,h;F s=1;F su,sv;int px,py,pw,ph,page;bool rot;int mat;vector<Edge> e;F open,fill=1;uint32_t seed;};
 struct Px{V3 c;F h,shine,glow;};
 struct Ctx{V3 p,n;F gu,gv;V3 col;int mat;F ed;const Chart*c;uint32_t part;F aoS,aoL,px;bool glow,leafy,ground;string*name;int world;F y0;};
 // world: 0 homely, 1 candy, 2 neon, 3 cave, 4 magic, 5 viking
@@ -85,7 +85,7 @@ static Px paint(const Ctx&x){
  o.c=V3(clampf(b.x,.015f),clampf(b.y,.015f),clampf(b.z,.015f));o.c=V3(min(o.c.x,1.f),min(o.c.y,1.f),min(o.c.z,1.f));return o;}
 
 static bool pack(vector<Chart*>&cs,F d,int W,int pages,int gut){ // skyline packing
- for(auto c:cs){F lim=W-2*gut-2;c->su=c->sv=d*c->s;if(max(c->w*c->su,c->h*c->sv)>lim){c->su=min(c->su,lim/c->w);c->sv=min(c->sv,lim/c->h);}int a=max(2,(int)ceilf(c->w*c->su)+1),b=max(2,(int)ceilf(c->h*c->sv)+1);c->rot=b>a;c->pw=(c->rot?b:a)+2*gut;c->ph=(c->rot?a:b)+2*gut;}
+ for(auto c:cs){F lim=W-2*gut-2;c->su=c->sv=d*c->s;if(max(c->w*c->su,c->h*c->sv)>lim){c->su=min(c->su,lim/c->w);c->sv=min(c->sv,lim/c->h);}int a=max(2,(int)ceilf(c->w*c->su)+1),b=max(2,(int)ceilf(c->h*c->sv)+1);c->rot=c->lock>=0?c->lock:b>a;c->pw=((c->rot?b:a)+2*gut+3)&~3;c->ph=((c->rot?a:b)+2*gut+3)&~3;} // whole 4x4 blocks, so squeezing the picture never mixes two islands
  sort(cs.begin(),cs.end(),[](Chart*a,Chart*b){return a->ph!=b->ph?a->ph>b->ph:a->pw>b->pw;});
  struct Sg{int x,y,w;};vector<vector<Sg>> sk(pages,vector<Sg>(1,Sg{0,0,W}));vector<size_t> done(pages,0);int lastPage=0;pair<int,int> failed(1<<30,1<<30);
  for(auto c:cs){bool ok=false;for(int pg=lastPage;pg<pages&&!ok;pg++){auto&s=sk[pg];int by=1<<30,bi=-1,bx=0;for(size_t i=0;i<s.size();i++){int x=s[i].x;if(x+c->pw>W)break;int y=0,rem=c->pw;for(size_t j=i;rem>0;j++){y=max(y,s[j].y);rem-=s[j].w;if(y>=by)break;}if(y+c->ph<=W&&y<by){by=y;bi=i;bx=x;}}
@@ -118,20 +118,28 @@ int main(int ac,char**av){
   c.open=best;F k=best<.02f?.07f:best<.13f?.35f:1;if(c.mat==6&&!has("City"))k*=.42f;if(c.mat==11&&has("Set_"))k*=.5f;if(sh[c.shape].key.back()=='~')k*=.30f;if(c.N.y<-.85f&&!c.rolled)k*=.6f;bool gl=v[c.t[0]*3].c[3]==0;if(gl)k*=.5f;c.s=k;}
  F A=0;int vis=0;for(auto&c:ch){A+=c.w*c.h*c.s*c.s;vis+=c.s>.2f;}
  F d=(A<12?230:A<60?165:A<260?120:A<900?92:A<2500?66:A<8000?44:30)*sqrtf(mul);F want=A*d*d*1.3f+ch.size()*30.f;int W=256,pages=1;while(W<2048&&want>W*(F)W*1.9f)W*=2;if(W==2048)pages=min(has("tree")||has("town")||has("village")||has("Set_")?4:3,max(1,(int)ceilf(want/(W*(F)W)-.6f)));if(has("Rod")||has("Reel")||has("Spool")||has("HomeSign")||has("Telescope"))W=512;
- int gut=W>=1024?2:1;vector<Chart*> cs;for(auto&c:ch)cs.push_back(&c);F lo=.3f,hi=d*3;while(!pack(cs,lo,W,pages,gut)){lo*=.5f;if(lo<1e-3f){printf("%s: no room\n",name.c_str());return 3;}}for(int k=0;k<14;k++){F m=sqrtf(lo*hi);if(pack(cs,m,W,pages,gut))lo=m;else hi=m;}pack(cs,lo,W,pages,gut);int used=0;for(auto&c:ch)used=max(used,c.page);pages=used+1;
+ vector<Chart*> cs;for(auto&c:ch)cs.push_back(&c);
+ // where each island was last time, so models already in the scene can follow it: same page, same way round
+ bool moving=false;if(ac>4){FILE*q=fopen(av[4],"rb");if(q){int h[4];if(fread(h,4,4,q)==4&&h[0]==12&&h[1]==(int)sh.size()&&h[2]==(int)v.size()){bool ok=true;for(auto&s:sh){int l,a,b;uint64_t hh;fread(&l,4,1,q);string k(l,' ');fread(&k[0],1,l,q);fread(&a,4,1,q);fread(&b,4,1,q);fread(&hh,8,1,q);if(k!=s.key||a!=s.start||b!=s.count||hh!=s.hash)ok=false;}vector<F> ou(v.size()*2);vector<uint8_t> op(nt);if(ok&&fread(ou.data(),4,ou.size(),q)==ou.size()&&fread(op.data(),1,nt,q)==(size_t)nt){moving=true;pages=h[3];int bad=0;for(auto&c:ch){c.oldPage=op[c.t[0]];F a=1e9,b=1e9,d=-1e9,e=-1e9;for(int t:c.t){if(op[t]!=c.oldPage)bad++;for(int k=0;k<3;k++){F x=ou[(t*3+k)*2],y=ou[(t*3+k)*2+1];a=min(a,x);b=min(b,y);d=max(d,x);e=max(e,y);}}c.o0=a;c.o1=b;c.o2=d;c.o3=e;F no=0,ro=0;for(int t:c.t)for(int k=0;k<3;k++){F x=(ou[(t*3+k)*2]-a)/max(1e-9f,d-a),y=1-(ou[(t*3+k)*2+1]-b)/max(1e-9f,e-b),g=(v[t*3+k].u[0]-c.x0)/c.w,w=(v[t*3+k].u[1]-c.y0)/c.h;no=max(no,max(fabsf(x-g)*c.w,fabsf(y-w)*c.h));ro=max(ro,max(fabsf(x-w)*c.h,fabsf(y-g)*c.w));}c.lock=ro<no;if(min(no,ro)>.03f*max(c.w,c.h)+.004f)bad++;}if(bad){printf("%s: %d islands don't match the last painting\n",name.c_str(),bad);return 4;}}}fclose(q);}}
+ auto fit=[&](F d2,int g){if(!moving)return pack(cs,d2,W,pages,g);vector<vector<Chart*>> by(pages);for(auto&c:ch)by[c.oldPage].push_back(&c);for(int k=0;k<pages;k++){if(!pack(by[k],d2,W,1,g))return false;for(auto c:by[k])c->page=k;}return true;};
+ auto best=[&](int g)->F{F lo=.3f,hi=d*3;while(!fit(lo,g)){lo*=.5f;if(lo<1e-3f)return 0;}for(int k=0;k<14;k++){F m=sqrtf(lo*hi);if(fit(m,g))lo=m;else hi=m;}return lo;};
+ // as much room between islands as costs no more than a tenth of the detail
+ int gut=1;F lo=best(1),ref=max(lo,best(2));for(int g:{W>=2048?8:W>=1024?6:4,W>=2048?6:W>=1024?5:3,W>=1024?4:2,3,2}){F q=best(g);if(q>=ref*.88f){gut=g;lo=q;break;}if(g==2&&q>0){gut=2;lo=q;}}if(lo<=0){printf("%s: no room\n",name.c_str());return 3;}
+ fit(lo,gut);int used=0;for(auto&c:ch)used=max(used,c.page);if(!moving)pages=used+1;
  // texture coordinates
  vector<F> uv(v.size()*2,0);vector<uint8_t> pg(nt,0);auto place=[&](const Chart&c,F a,F b,F&x,F&y){a=(a-c.x0)*c.su+.5f;b=(b-c.y0)*c.sv+.5f;if(c.rot)swap(a,b);x=c.px+gut+a;y=c.py+gut+b;};
  for(int t=0;t<nt;t++)if(of[t]>=0){auto&c=ch[of[t]];pg[t]=c.page;for(int k=0;k<3;k++){F x,y;place(c,v[t*3+k].u[0],v[t*3+k].u[1],x,y);uv[(t*3+k)*2]=x/W;uv[(t*3+k)*2+1]=1-y/W;}}
  {FILE*o=fopen((out+"/"+name+".bytes").c_str(),"wb");int h[4]={12,(int)sh.size(),(int)v.size(),pages};fwrite(h,4,4,o);for(auto&s:sh){int l=s.key.size();fwrite(&l,4,1,o);fwrite(s.key.data(),1,l,o);fwrite(&s.start,4,1,o);fwrite(&s.count,4,1,o);fwrite(&s.hash,8,1,o);}fwrite(uv.data(),4,uv.size(),o);fwrite(pg.data(),1,nt,o);fclose(o);}
+ if(moving){FILE*o=fopen((out+"/"+name+".move").c_str(),"wb");int n=ch.size();fwrite(&n,4,1,o);fwrite(&W,4,1,o);for(auto&c:ch){F a=1e9,b=1e9,dd=-1e9,e=-1e9;for(int t:c.t)for(int k=0;k<3;k++){F x=uv[(t*3+k)*2],y=uv[(t*3+k)*2+1];a=min(a,x);b=min(b,y);dd=max(dd,x);e=max(e,y);}F r[8]={c.o0,c.o1,c.o2,c.o3,a,b,dd,e};fwrite(&c.page,4,1,o);fwrite(r,4,8,o);}fclose(o);}
  // paint each page
  int N=W*W;for(int page=0;page<pages;page++){vector<int> tri(N,-1);vector<F> ba(N),bb(N);
   for(int t=0;t<nt;t++)if(of[t]>=0&&pg[t]==page){F x[3],y[3];auto&c=ch[of[t]];for(int k=0;k<3;k++)place(c,v[t*3+k].u[0],v[t*3+k].u[1],x[k],y[k]);F det=(x[1]-x[0])*(y[2]-y[0])-(x[2]-x[0])*(y[1]-y[0]);if(fabsf(det)<1e-9f)det=det<0?-1e-9f:1e-9f;int X0=max(c.px,(int)floorf(min(x[0],min(x[1],x[2]))-1.2f)),X1=min(c.px+c.pw-1,(int)ceilf(max(x[0],max(x[1],x[2]))+1.2f)),Y0=max(c.py,(int)floorf(min(y[0],min(y[1],y[2]))-1.2f)),Y1=min(c.py+c.ph-1,(int)ceilf(max(y[0],max(y[1],y[2]))+1.2f));
    F el[3];for(int k=0;k<3;k++)el[k]=hypotf(x[(k+2)%3]-x[(k+1)%3],y[(k+2)%3]-y[(k+1)%3])/max(1e-6f,fabsf(det));for(int j=Y0;j<=Y1;j++)for(int i=X0;i<=X1;i++){F qx=i+.5f,qy=j+.5f;F b=((qx-x[0])*(y[2]-y[0])-(x[2]-x[0])*(qy-y[0]))/det,g=((x[1]-x[0])*(qy-y[0])-(qx-x[0])*(y[1]-y[0]))/det,a=1-b-g;F m=min(min(a/max(el[0],1e-6f),b/max(el[1],1e-6f)),g/max(el[2],1e-6f));if(m<-1.f)continue;int q=j*W+i;if(m<-.01f&&tri[q]>=0)continue;if(m<-.01f){a=max(a,0.f);b=max(b,0.f);g=max(g,0.f);F s=a+b+g;b/=s;g/=s;}tri[q]=t;ba[q]=b;bb[q]=g;}}
   // shade by rays, on every other pixel
-  vector<F> as(N,1),al(N,1);int rays=N>2000000?26:40;
+  vector<F> as(N,1),al(N,1);int rays=N>2000000?40:64;
   #pragma omp parallel for schedule(dynamic,8)
   for(int j=0;j<W;j+=2)for(int i=0;i<W;i+=2){int q=-1;for(int k=0;k<4&&q<0;k++){int z=(j+(k>>1))*W+i+(k&1);if(tri[z]>=0)q=z;}if(q<0)continue;int t=tri[q];auto&c=ch[of[t]];F s=1,l=1;if(c.open>.02f){F b=ba[q],g=bb[q],a=1-b-g;V3 p=P[t*3]*a+P[t*3+1]*b+P[t*3+2]*g+fn[t]*.006f;V3 n=norm(V3(v[t*3].n[0],v[t*3].n[1],v[t*3].n[2])*a+V3(v[t*3+1].n[0],v[t*3+1].n[1],v[t*3+1].n[2])*b+V3(v[t*3+2].n[0],v[t*3+2].n[1],v[t*3+2].n[2])*g);if(dot(n,fn[t])<.3f)n=fn[t];bool gr=grounded(c.shape);F far=clampf(ext[c.shape]*.35f,.12f,4.5f),near=clampf(ext[c.shape]*.05f,.03f,.32f);F ss_=0,sl=0;uint32_t r=H(q+page*77);F r0=hf(r),r1=hf(H(r+5));for(int m=0;m<rays;m++){F u1=fmodf(r0+(m+.5f)/rays,1),u2=fmodf(r1+m*.61803399f,1);V3 d=hemi(n,u1,u2);F h=bv[c.shape].hit(p,d,far);if(gr&&d.y<-.01f)h=min(h,max(0.f,p.y+.02f)/-d.y);ss_+=ss(0,near,h);F k=h>=far?1:h/far;sl+=k*k*(3-2*k)*.55f+.45f*sqrtf(k);}s=ss_/rays;l=sl/rays;}else{s=.3f;l=.25f;}for(int k=0;k<4;k++){int z=(j+(k>>1))*W+i+(k&1);if(tri[z]>=0){as[z]=s;al[z]=l;}}}
-  for(int it=0;it<2;it++)for(auto A_:{&as,&al}){auto&a=*A_;vector<F> o(a);
+  for(int it=0;it<3;it++)for(auto A_:{&as,&al}){auto&a=*A_;vector<F> o(a);
    #pragma omp parallel for
    for(int j=1;j<W-1;j++)for(int i=1;i<W-1;i++){int q=j*W+i;if(tri[q]<0)continue;int c=of[tri[q]];F s=0;int n=0;for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){int z=q+(y*W+x)*(it?1:2);if(z>=0&&z<N&&tri[z]>=0&&of[tri[z]]==c){s+=a[z];n++;}}o[q]=s/n;}a.swap(o);}
   vector<V3> col(N),tn(N);vector<F> ht(N),sn(N),gl(N);
@@ -144,9 +152,8 @@ int main(int ac,char**av){
   vector<uint8_t> rgb(N*3),mp(N*4);
   #pragma omp parallel for
   for(int j=0;j<W;j++)for(int i=0;i<W;i++){int q=j*W+i,t=tri[q];if(t<0)continue;int c=of[t];auto&k=ch[c];auto at=[&](int z,int in)->F{return in&&tri[z]>=0&&of[tri[z]]==c?ht[z]:ht[q];};F sx=k.rot?k.sv:k.su,sy=k.rot?k.su:k.sv;F dx=(at(q+1,i<W-1)-at(q-1,i>0))*.5f*sx,dy=(at(q-W,j>0)-at(q+W,j<W-1))*.5f*sy;F nx=tn[q].x-clampf(dx*.9f,-.75f,.75f),ny=tn[q].y-clampf(dy*.9f,-.75f,.75f),l=sqrtf(nx*nx+ny*ny+1e-9f);if(l>.85f){nx*=.85f/l;ny*=.85f/l;}V3 o=col[q];rgb[q*3]=o.x*255;rgb[q*3+1]=o.y*255;rgb[q*3+2]=o.z*255;mp[q*4]=(nx*.5f+.5f)*255+.5f;mp[q*4+1]=(ny*.5f+.5f)*255+.5f;mp[q*4+2]=clampf(sn[q])*255;mp[q*4+3]=clampf(gl[q])*255;}
-  // bleed colours outwards so nothing shows at the seams
-  for(int it=0;it<6;it++){vector<pair<int,int>> add;for(int j=0;j<W;j++)for(int i=0;i<W;i++){int q=j*W+i;if(tri[q]!=-1)continue;int z=i>0&&tri[q-1]!=-1?q-1:i<W-1&&tri[q+1]!=-1?q+1:j>0&&tri[q-W]!=-1?q-W:j<W-1&&tri[q+W]!=-1?q+W:-1;if(z>=0)add.push_back({q,z});}for(auto&a:add){memcpy(&rgb[a.first*3],&rgb[a.second*3],3);memcpy(&mp[a.first*4],&mp[a.second*4],4);}for(auto&a:add)tri[a.first]=-2;}
-  double m[3]={0},n=0;for(int q=0;q<N;q++)if(tri[q]!=-1){for(int k=0;k<3;k++)m[k]+=rgb[q*3+k];n++;}for(int q=0;q<N;q++)if(tri[q]==-1){for(int k=0;k<3;k++)rgb[q*3+k]=m[k]/n;mp[q*4]=mp[q*4+1]=128;mp[q*4+2]=40;mp[q*4+3]=0;}
+  // carry each island's colours outwards until they meet the next one's, so nothing else ever shows at a seam, near or far
+  {vector<int> q1,q2;for(int q=0;q<N;q++)if(tri[q]>=0)q1.push_back(q);while(!q1.empty()){q2.clear();for(int q:q1){int i=q%W,j=q/W;for(int k=0;k<4;k++){int z=k==0?(i>0?q-1:-1):k==1?(i<W-1?q+1:-1):k==2?(j>0?q-W:-1):(j<W-1?q+W:-1);if(z<0||tri[z]!=-1)continue;tri[z]=-2;memcpy(&rgb[z*3],&rgb[q*3],3);memcpy(&mp[z*4],&mp[q*4],4);q2.push_back(z);}}q1.swap(q2);}}
   FILE*o=fopen((out+"/"+name+"_"+to_string(page)+".px").c_str(),"wb");fwrite(&W,4,1,o);fwrite(rgb.data(),1,N*3,o);fwrite(mp.data(),1,N*4,o);fclose(o);}
- printf("%-36s %d charts, %.0f m2, %dx%d, %.0f px/m\n",name.c_str(),(int)ch.size(),A,W,pages,lo);
+ printf("%-36s %d charts, %.0f m2, %dx%d, %.0f px/m, was %.0f, %d px round each%s\n",name.c_str(),(int)ch.size(),A,W,pages,lo,ref,gut,moving?", moved":"");
 }
