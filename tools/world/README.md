@@ -2,7 +2,7 @@
 
 A folder you drop into any VRChat world project. It adds ready-made doors, mirrors, seats and so on, and does the checks, light baking and Quest version. It isn't tied to any one world.
 
-> **Partly tested.** It compiles, and World health, Take photos, Walk the routes, Where the triangles go and Recompile have all been used on a finished world. The items under **Add**, the light baking and the Quest version haven't been run yet, so expect a fix or two there and go through the [first run](#first-run).
+> **Partly tested.** It compiles, and World health, Take photos, Walk the routes, Where the triangles go and Recompile have all been used on a finished world. The items under **Add**, the light baking and the Quest version haven't been run yet, so expect a fix or two there and go through the [first run](#first-run). **Move parts of a model**, **Mouse is stuck** and **What takes up space** were used on a finished world, then given new names to go in here. This version of those three hasn't been compiled yet.
 
 ## Install
 
@@ -39,11 +39,15 @@ Reports go to `WorldTools_Reports/` in the project folder, where Claude can read
 | Check > Models | Parts that float without touching anything, and faces that flicker | No |
 | Check > Walk the routes | Walks the paths listed in `walk_routes.txt` and says where you'd get stuck or fall through. Run it once to get an empty list | No |
 | Check > Where the triangles go | Every model by weight, heaviest first | No |
+| Check > What takes up space | The biggest things in the last build, and what fills memory now. Goes to `size.txt` | No |
 | Take photos | Pictures from any place, listed in `photos.txt` | No |
 | Fix flickering boxes | Pulls overlapping faces apart by 3 mm | Yes, with undo |
+| Move parts of a model | Breaks a merged model into chunks you can move, then **Lock together** joins them where they are, or **Put back** undoes it. The original model stays | Yes, with undo |
 | Simplify the selected meshes | Lighter copies at half or a quarter. The originals stay | Yes, with undo |
 | Bake lighting | Draft or Good settings, then bakes. Progress goes to `bake.txt` | Yes |
 | Make Quest version of this scene | Saves a second scene with mobile materials, smaller mirrors and no realtime shadows | Makes a new scene |
+| Mouse is stuck | Frees the Scene view when it acts as if a mouse button is still held. It also does it by itself. Windows only for the automatic part | No |
+| Save a safety copy of the scene | A dated copy in `SceneBackups/`, without saving the scene itself | No |
 | Recompile Udon scripts | Rebuilds the Udon programs and says whether there are errors | No |
 
 **Quest version:** the PC scene stays as it is. Custom shaders and cut-out materials are left alone and listed in `quest.txt`, so check those on a headset. If you try to upload the wrong scene for a platform, it asks first.

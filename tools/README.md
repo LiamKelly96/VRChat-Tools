@@ -34,6 +34,9 @@ Every reusable tool, in one place. The sound, picture and check scripts take the
 | Let Claude run Unity from text files | [`unity/ClaudeQueue.cs`](unity/ClaudeQueue.cs) |
 | Build, check, bake or convert any VRChat world | [`world/`](world/README.md) |
 | Make models, painted textures, characters and water from code | [`world-art/`](world-art/README.md) |
+| Move one part of a merged world model by hand, then join it up again | [`world/Editor/WorldUnlock.cs`](world/Editor/WorldUnlock.cs) |
+| Free a Scene view that ignores the mouse | [`world/Editor/WorldMouse.cs`](world/Editor/WorldMouse.cs) |
+| See what fills a world's download | [`world/Editor/WorldSize.cs`](world/Editor/WorldSize.cs) |
 | Look at lots of pictures on one sheet, or crop into them | [`scripts/photo_sheet.py`](scripts/photo_sheet.py) |
 
 ## Starting files for a new animation

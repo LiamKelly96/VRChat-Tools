@@ -45,6 +45,8 @@ Debug.Log(Kit.End());                                                           
 - Use `p.Stamp(...)` for things there are lots of. They're painted once and share a texture.
 - Names have to be different, and stay the same between builds. A model is only painted again if its shape or colours change.
 
+**Small things:** `Kit.Small("cup", p => { ... })` draws at ten times the size and saves at the real one, so anything under half a metre gets a sharp painting. It's new here and hasn't been run in this version yet; the fishing world's tackle was made the same way.
+
 **Water:** `Kit.PoolMesh` fills a hollow in your ground up to the bank. `Kit.FallSheet` makes the falling water, and `Kit.Spray` the mist. `Sample.cs` shows all three.
 
 **Run World Art > Add daylight to this scene** in every scene you make. The very first time, run it twice: once to get its Udon program ready, then again to add it. The water and spray take their colours from it. Without it they're black in game. It also does night and up to 24 lanterns that cost nothing.

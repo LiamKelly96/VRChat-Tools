@@ -23,13 +23,16 @@ Send screenshots of anything that looks wrong, all together. Back up the project
 | Doors, mirrors, seats, health checks, photos, light baking, Quest version | [World Tools](tools/world/README.md) |
 | Models built from code, painted textures, water, waterfalls, sculpted characters | [World Art](tools/world-art/README.md) |
 | Running Unity menus from a file, without clicking | [`ClaudeQueue.cs`](tools/unity/ClaudeQueue.cs) and [`unity_run.sh`](tools/scripts/unity_run.sh) |
+| Moving one part of a merged model by hand | World Tools > Move parts of a model |
+| The Scene view ignoring the mouse | World Tools > Mouse is stuck |
+| Finding out what fills the download | World Tools > Check > What takes up space |
 | Many pictures on one sheet, or close-up crops | [`photo_sheet.py`](tools/scripts/photo_sheet.py) |
 
 ## Two ways to work
 
 **An existing world, or a small one:** edit the scene, with World Tools to add and check things.
 
-**A big new world:** write a builder that makes the whole scene from code. It's more work at first, but every later change is a small edit and a 4 minute rebuild, nothing drifts, and a fault can be fixed everywhere at once. Once you start this way, never edit the scene by hand.
+**A big new world:** write a builder that makes the whole scene from code. It's more work at first, but every later change is a small edit and a 4 minute rebuild, nothing drifts, and a fault can be fixed everywhere at once. Once you start this way, don't edit the scene by hand unless you mean to stop rebuilding for a while.
 
 ## Building from code
 
@@ -41,12 +44,32 @@ Send screenshots of anything that looks wrong, all together. Back up the project
 - **Copies share a texture.** Draw each kind of tree or house a few times and stamp it around.
 - **Write things down as you build:** what was placed, what found no room, and how much is waiting.
 
+## When someone wants to move things by hand
+
+People like to nudge a tree or a fence themselves, and a rebuild would undo it.
+
+- Back up the scene before the first move, so the two can be compared later.
+- From then on, **don't rebuild**. Give every new feature a menu item that puts it into the open scene, and add the same thing to the builder.
+- Make those menu items safe to run twice: find the old object and update it, instead of adding another.
+- When they've finished moving things, copy the moves into the code. Then rebuilding is safe again.
+
 ## Characters and textures
 
 - Sculpt characters as one soft skin, not separate parts. Make thin hard things such as glasses, claws and buckles as clean pieces of their own, or they come out ragged.
+- Small things need more detail for their size. Draw anything under half a metre at ten times the size and shrink it when it's saved (`Kit.Small` in World Art). It's the easiest way to stop tackle, cups and tools looking blurry.
+- Give each item in a set its own shape and story, not just its own colour. A row of recoloured drums looks unfinished.
+- Turned shapes have flat caps on their ends. Anything set into the front, like a dial or a fan, has to sit in front of the cap or it can't be seen.
 - Tiling materials look cheap up close. Give each model its own unwrapped texture, with the shading painted in.
 - Look at a model from behind and underneath as well. That's where most of the faults were.
 - When you shrink a picture whose transparency holds something else, such as glow, resize each channel by itself. Otherwise the clear parts wipe out the colours, and the bumps and shine come out flat.
+
+## Menus and shops
+
+- Show a picture of each thing. Photograph the real models with a script, so the menu always matches the world.
+- Give each kind of gear its own row, with one ticked in every row. In one mixed list, picking a line leaves the reel ticked, and it looks like a bug.
+- Show the choice on the thing itself. If someone picks a reel, it should be on their rod.
+- Check labels from where a customer stands. They can end up inside a counter.
+- Leave room for every item in the game, not just the ones a new player owns. Test it with everything unlocked.
 
 ## Udon
 
@@ -58,6 +81,8 @@ Send screenshots of anything that looks wrong, all together. Back up the project
 - Shader IDs kept in a field break when scripts reload. Mark them `[System.NonSerialized]`.
 - Colours sent to a mesh, text or shader from code need `.linear`.
 - Anything everyone should see the same, like weather or events, can be worked out from the network time. Then there's nothing to sync.
+- To tint one object from Udon, use a `MaterialPropertyBlock` and a colour property the shader really has. A missing one does nothing, without any error.
+- When something changes the look of a synced object, sync the choice and have everyone dress it from that.
 - New scripts need a program asset before the build can use them.
 
 ## Checking
@@ -66,8 +91,15 @@ Send screenshots of anything that looks wrong, all together. Back up the project
 2. **Fix what a screenshot shows everywhere it happens**, not only in that spot.
 3. **Walk the routes** with a script. It finds lips, gaps and blocked doors that pictures don't.
 4. **Play it by script:** do the main thing in the game, press every menu page, ride every lift, and count errors.
-5. **Count triangles before and after.** Rounder shapes nearly doubled them on two islands without anyone noticing. Small balls don't need many sides.
-6. Say what was only tested in the editor. A headset, a second player and a rejoin all need real people.
+5. **Check the time on a report or picture** before judging it. An old one looks just like a failed fix.
+6. **Count triangles before and after.** Rounder shapes nearly doubled them on two islands without anyone noticing. Small balls don't need many sides.
+7. Say what was only tested in the editor. A headset, a second player and a rejoin all need real people.
+
+## Download size
+
+- Look at the last build first. Bump and shine pictures barely compress, and at half size nobody can tell.
+- Storing mesh corners in smaller number formats saves a lot. **Leave normals and tangents as plain floats on anything marked static**, or static batching scrambles them and the models go black, often only noticed at night.
+- Cut triangles only where the surface moves by a few millimetres. Leave leaves, water and characters alone.
 
 ## Unity
 

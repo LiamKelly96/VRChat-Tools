@@ -21,6 +21,14 @@ public static class Kit
     /// Writes out what needs painting, and returns a line such as "3 of 8 models still need painting".
     public static string End() { string s = Paint.WriteWork(); AssetDatabase.SaveAssets(); return s; }
 
+    /// For things smaller than about half a metre, such as a cup or a fishing reel. It's drawn at ten times the size, so it gets a sharp painting, and saved at its real size.
+    /// Give sizes in metres as usual. If draw sets p.at, start it with Kit.Big: p.at = Kit.Big * Matrix4x4.TRS(...).
+    public static readonly Matrix4x4 Big = Matrix4x4.Scale(Vector3.one * 10);
+    public static Mesh Small(string name, Action<Paint> draw)
+    {
+        var p = new Paint(); p.at = Big; draw(p); p.at = Matrix4x4.identity; var m = p.Save(name); m.vertices = m.vertices.Select(v => v * .1f).ToArray(); m.RecalculateBounds(); EditorUtility.SetDirty(m); return m;
+    }
+
     /// Sky and water colours for the editor. In the world, ArtDaylight sets the same ones.
     public static void Daylight()
     {
