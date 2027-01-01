@@ -72,6 +72,9 @@ People like to nudge a tree or a fence themselves, and a rebuild would undo it.
 - Show the choice on the thing itself. If someone picks a reel, it should be on their rod.
 - Check labels from where a customer stands. They can end up inside a counter.
 - **Keep menus on the screen.** People walk while they read, so a menu that closes when they move, or gets left behind, feels broken. If you point by looking, don't stick it to the eyes: hold it still while they stand, catch up when they look past its edge, and keep it in the middle while they walk. In VR, tie it to the play space. `WorldViewPanel.cs` does all this.
+- **On a desktop, a busy menu works best filling the screen.** Pointing by turning your head is hard for people. Hide the world, call `Immobilize`, stick the panel to the camera, and move a cursor by how far the view turned since the last frame. Keep VR as a panel in the world.
+- **Let what people click stay put.** If a details panel follows the pointer, it changes on the way to the button. Show what they point at only until they've clicked something.
+- **Signs can show through a menu** even when it's drawn over everything, if they have a higher sorting order. Give the menu's renderers a higher one.
 - **The same goes for speech bubbles.** Over the speaker's head up close, at the bottom of the screen once you step away, with a click anywhere for the next page.
 - Leave room for every item in the game, not just the ones a new player owns. Test it with everything unlocked.
 

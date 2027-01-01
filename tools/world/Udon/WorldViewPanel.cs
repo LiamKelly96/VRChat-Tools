@@ -1,7 +1,9 @@
 // World Tools. Put this beside your menu script and call Place() when it opens and Away() when it closes. Your script still shows and hides the panel.
+// For a menu that fills the screen on a desktop, tick full, read mouse for where the cursor is, and call Immobilize while it is open.
 // Keeps a menu on your screen. It comes along wherever you walk, swim or sail, and only closes when you close it.
 // You point by looking, so it can't be stuck to your eyes: while you stand it holds still for you to look around it, and catches up once you look past its edge.
 // While you walk you're reading, not pointing, so it stays in the middle.
+// With full ticked, a desktop gets it stuck to the screen instead, and your mouse moves a cursor over it. Turning your head can't be stopped, but the menu hides the world, so you don't see it.
 // In VR it goes with your play space, so leaning in to read and poking a button still work.
 using UdonSharp;
 using UnityEngine;
@@ -22,6 +24,12 @@ public class WorldViewPanel : UdonSharpBehaviour
     public float speed = 7f;
     [Tooltip("How many degrees off the middle it can be while you walk.")]
     public float walking = 12f;
+    [Header("Filling the screen, on a desktop only")]
+    public bool full;
+    [Tooltip("How far the cursor goes for how far the mouse does. 1 is as far as your view would have turned.")]
+    public float mouseSpeed = 1.3f;
+    [System.NonSerialized] public Vector2 mouse; // where the cursor is on the panel
+    private float lastYaw, lastPitch;
 
     private bool up, vr, chasing, leaning, wasVr;
     private float far = 1f, low, body = 1f, yaw, pitch;
@@ -56,10 +64,31 @@ public class WorldViewPanel : UdonSharpBehaviour
         pace = 0f;
         walked = 0f;
         up = true;
-        Put();
+        mouse = Vector2.zero;
+        lastYaw = yaw;
+        lastPitch = Down(Quaternion.Inverse(baseTurn) * EyeTurn(me) * Vector3.forward);
+        if (full && !vr) Stick(me, Quaternion.Inverse(baseTurn)); else Put();
     }
 
     public void Away() { up = false; }
+
+    private float Down(Vector3 look) { return -Mathf.Asin(Mathf.Clamp(look.y, -1f, 1f)) * Mathf.Rad2Deg; }
+
+    // Stuck to the screen. Your view still turns with the mouse, so how much it turned is how far the cursor goes.
+    private void Stick(VRCPlayerApi me, Quaternion back)
+    {
+        Quaternion eyes = EyeTurn(me);
+        Vector3 look = back * eyes * Vector3.forward;
+        float nowPitch = Down(look), nowYaw = Mathf.Abs(look.x) + Mathf.Abs(look.z) < 0.05f ? lastYaw : Mathf.Atan2(look.x, look.z) * Mathf.Rad2Deg;
+        float right = Mathf.DeltaAngle(lastYaw, nowYaw), rise = lastPitch - nowPitch;
+        lastYaw = nowYaw;
+        lastPitch = nowPitch;
+        if (Mathf.Abs(nowPitch) > 78f && Mathf.Abs(rise) < 0.01f) rise = Input.GetAxis("Mouse Y") * 2f; // you can't look any further up or down, but the cursor can still go
+        float scale = mouseSpeed * Mathf.Deg2Rad * far / panel.localScale.x;
+        mouse.x = Mathf.Clamp(mouse.x + right * scale, -half.x, half.x);
+        mouse.y = Mathf.Clamp(mouse.y + rise * scale, -half.y, half.y);
+        panel.SetPositionAndRotation(EyeAt(me) + eyes * Vector3.forward * far, eyes);
+    }
 
     private float Rest() { return Mathf.Atan2(low, far) * Mathf.Rad2Deg; }
 
@@ -89,6 +118,12 @@ public class WorldViewPanel : UdonSharpBehaviour
         if (!Utilities.IsValid(me)) return;
         Base(me);
         Quaternion back = Quaternion.Inverse(baseTurn);
+        if (full && !vr)
+        {
+            if (deck != deckWas) { deckWas = deck; Vector3 l = back * EyeTurn(me) * Vector3.forward; lastYaw = Mathf.Atan2(l.x, l.z) * Mathf.Rad2Deg; lastPitch = Down(l); }
+            Stick(me, back);
+            return;
+        }
         Vector3 eye = back * (EyeAt(me) - baseAt);
         if (deck != deckWas || vr != wasVr) // you've just sat down in a boat or got out, so it carries on from where it was
         {
