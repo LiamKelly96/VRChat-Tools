@@ -26,6 +26,8 @@ Everything lands where the Scene view is looking, already wired up. Swap the pla
 | Quiet zone | The selected speakers are only heard inside the box |
 | Light dimmer | A slider for the selected room. Dims lights, baked light and glow, for you only |
 
+`Udon/WorldViewPanel.cs` keeps a menu on somebody's screen while they walk, turn, drive or use VR. Put it beside your menu script, set `panel`, and call `Place()` when the menu opens and `Away()` when it closes. Your menu does its own pointing.
+
 `Shaders/DryInside.shader` keeps water out of a boat. Put it on a flat sheet inside the hull, just above the waterline.
 
 The settings are on each object, with a note when you hover over them. To use one on your own model, add the script from `Udon/`.

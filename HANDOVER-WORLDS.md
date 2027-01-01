@@ -71,6 +71,8 @@ People like to nudge a tree or a fence themselves, and a rebuild would undo it.
 - Give each kind of gear its own row, with one ticked in every row. In one mixed list, picking a line leaves the reel ticked, and it looks like a bug.
 - Show the choice on the thing itself. If someone picks a reel, it should be on their rod.
 - Check labels from where a customer stands. They can end up inside a counter.
+- **Keep menus on the screen.** People walk while they read, so a menu that closes when they move, or gets left behind, feels broken. If you point by looking, don't stick it to the eyes: hold it still while they stand, catch up when they look past its edge, and keep it in the middle while they walk. In VR, tie it to the play space. `WorldViewPanel.cs` does all this.
+- **The same goes for speech bubbles.** Over the speaker's head up close, at the bottom of the screen once you step away, with a click anywhere for the next page.
 - Leave room for every item in the game, not just the ones a new player owns. Test it with everything unlocked.
 
 ## Money and levels
@@ -124,7 +126,7 @@ People like to nudge a tree or a fence themselves, and a rebuild would undo it.
 - **Everybody's a different size,** so a fixed seat height is wrong for most people. Measure their hips once they've sat down and move the station's enter point. `WorldSeat.cs` does it, and everyone's own game can do it without syncing.
 - **For lying down,** give the station a pose made of muscles, so it fits any avatar. Offer a plain seat in VR.
 - **To keep water out of a boat,** lay an invisible sheet across the hull just above the waterline. It writes depth, draws no colour and goes before the water.
-- **Swimming** is gravity at 0 and a velocity set every frame. Water needs an underside, and thick fog when your eyes go under.
+- **Swimming** is gravity at 0 and a velocity set every frame. If it's limited, make jumping cost some too, or people hop across. Water needs an underside, and thick fog when your eyes go under.
 - **A world that loops** needs the same view on both sides of the join. Close mist in near the edge, move the boat by exactly the width of the world, and shift anything drawn by its position, such as waves, by the same amount.
 - **Skins** are cheapest as patterns in the shader, with each corner of the model saying which part it's on. No extra textures.
 
@@ -147,6 +149,7 @@ People like to nudge a tree or a fence themselves, and a rebuild would undo it.
 
 ## Unity
 
+- **Adding a script to an object that's already on VRChat's network list stops the upload,** with "AssignSceneNetworkIDs reported a failure" in a pop-up that waits for somebody to press OK. Take that object's entry out of the scene descriptor's `NetworkIDCollection` and upload again. If an upload is silent for twice as long as usual, look at Unity's window.
 - If it seems frozen, look at its window. After textures change it can import for 10 minutes and answer nothing.
 - Adding or changing an `AssetPostprocessor` makes Unity import every texture again.
 - If it isn't importing and still won't compile, restart it. This has happened after uploads.

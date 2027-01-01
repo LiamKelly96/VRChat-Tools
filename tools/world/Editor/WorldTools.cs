@@ -16,7 +16,7 @@ using VRC.SDK3.Components;
 public static class WorldTools
 {
     public const string Reports = "WorldTools_Reports/";
-    static readonly Type[] Scripts = { typeof(WorldDoor), typeof(WorldTeleport), typeof(WorldButton), typeof(WorldSeat), typeof(WorldBounce), typeof(WorldReturn), typeof(WorldQuietZone), typeof(WorldDimmer) };
+    static readonly Type[] Scripts = { typeof(WorldDoor), typeof(WorldTeleport), typeof(WorldButton), typeof(WorldSeat), typeof(WorldBounce), typeof(WorldReturn), typeof(WorldQuietZone), typeof(WorldDimmer), typeof(WorldViewPanel) };
 
     static WorldTools() { EditorApplication.delayCall += () => { if (!EditorApplication.isPlayingOrWillChangePlaymode) Programs(); }; }
 

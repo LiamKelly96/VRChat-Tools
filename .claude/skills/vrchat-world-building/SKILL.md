@@ -77,6 +77,7 @@ For a big new world, write a builder that makes the scene. Once the user has mov
 ## Things that catch people out
 
 - A VR menu that only answers to a fingertip feels broken. Give it a canvas with a VRC Ui Shape and real buttons, so the pointer works from a normal distance.
+- A menu that closes or stays behind when people walk feels broken. Keep it on the screen until they close it.
 - Things held in VR should stay how they were grabbed. Things pinned to the view belong in `PostLateUpdate`.
 - Unity can look frozen for 10 minutes while it imports textures. Look at its window before restarting it.
 - A clickable canvas needs a VRC Ui Shape and must not be on the UI layer, or it only works with the menu open.
