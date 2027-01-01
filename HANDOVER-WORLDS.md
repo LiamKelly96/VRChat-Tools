@@ -151,6 +151,7 @@ People like to nudge a tree or a fence themselves, and a rebuild would undo it.
 ## Unity
 
 - **Adding a script to an object that's already on VRChat's network list stops the upload,** with "AssignSceneNetworkIDs reported a failure" in a pop-up that waits for somebody to press OK. Take that object's entry out of the scene descriptor's `NetworkIDCollection` and upload again. If an upload is silent for twice as long as usual, look at Unity's window.
+- **"Spend more time enjoying the app" in the middle of an upload,** from an account that's allowed to upload, can be a passing fault. Press OK, run **World Tools > Upload > Check** to see who's signed in, and try once more. If it says it again, the owner has to look at their account.
 - If it seems frozen, look at its window. After textures change it can import for 10 minutes and answer nothing.
 - Adding or changing an `AssetPostprocessor` makes Unity import every texture again.
 - If it isn't importing and still won't compile, restart it. This has happened after uploads.
