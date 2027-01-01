@@ -94,6 +94,7 @@ People like to nudge a tree or a fence themselves, and a rebuild would undo it.
 
 ## Udon
 
+- **Things people pass to each other** need to come from a shared set. Something that belongs to one player can't change hands. Put the position sync on the part you grab and the details on a script above it, because VRChat won't run both kinds of sync on one object.
 - **Menus in VR need a pointer.** A panel that only answers to a fingertip feels broken. Lay a see-through canvas with a `VRCUiShape` and ordinary buttons over it. Keep it on the Default layer, with each button calling the script through `SendCustomEvent`.
 - Size panels to the player's eye height, so they're in reach for small and tall avatars.
 - Objects held in VR should stay how they were grabbed. Only move them for desktop players.
