@@ -219,6 +219,7 @@ Look at the hands close up, in motion, before calling it done. The stiff hands g
 
 **Mistakes not to repeat**
 
+- Never animate VRChat's talking shapes (`vrc.v_*`, or whatever the avatar's LipSync list names) in any clip. Just having one in the FX layer holds it still, even with every toggle off and Write Defaults on or off, and the avatar stops lip syncing. Use the ordinary mouth shapes they're made of: the builders swap them over in `WithoutVisemes`. Then run **Tools > Viseme Check** (`tools/unity/VisemeCheck.cs`).
 - Lip sync from the sound alone moves the wrong person's mouth, and misses silent smiles. In close-ups, read the lips off the picture with `mouths.py`, for everyone in the shot, and let the sound fill in only what can't be seen.
 - Set `preloadAudioData` on long sounds. Otherwise the first play can start late, and every mouth is out until it loops.
 - Anything put on a second performer has to be added after her avatar parts are stripped off, or it's stripped too.

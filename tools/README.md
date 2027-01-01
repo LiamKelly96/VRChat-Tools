@@ -17,6 +17,7 @@ Every reusable tool, in one place. The sound, picture and check scripts take the
 | Read lip shapes off the picture | [`scripts/mouths.py`](scripts/mouths.py) |
 | Write movement for a long clip, or for several performers | [`scripts/acting.py`](scripts/acting.py) |
 | Check a character before using it as a second performer | [`unity/ActorProbe.cs`](unity/ActorProbe.cs) |
+| Check an avatar can still lip sync, with Write Defaults on or off | [`unity/VisemeCheck.cs`](unity/VisemeCheck.cs) |
 | Get a ready-made room: window, desk, PC and chair | [`scripts/room_set.py`](scripts/room_set.py) |
 | Get an avatar's real shape for fitting props | [`unity/AvatarSurface.cs`](unity/AvatarSurface.cs) |
 | Refresh, build and test Unity in one command | [`scripts/unity_run.sh`](scripts/unity_run.sh) |

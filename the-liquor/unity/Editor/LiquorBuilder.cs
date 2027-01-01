@@ -477,22 +477,35 @@ var tg = W2B(spot(s));
     [Serializable] class FaceData { public float fps, length; public int rows; public string[] names; public float[] data; }
     public static string FacePath(GameObject avatar, out SkinnedMeshRenderer f) { f = Face(avatar, avatar.GetComponent<VRCAvatarDescriptor>()); return AnimationUtility.CalculateTransformPath(f.transform, avatar.transform); }
 
+    // VRChat's own talking shapes must never be in an animation. With Write Defaults on, a shape that any clip touches is put back to rest on every frame, even while the toggle is off, and the avatar stops lip syncing.
+    // So each one is played with the ordinary mouth shapes it is made of. On Chiffon's face these mixes are exact.
+    static readonly Dictionary<string, (string shape, float share)[]> Mouths = new Dictionary<string, (string, float)[]> { { "vrc.v_aa", new[] { ("mouth_A_1", .8f) } }, { "vrc.v_ih", new[] { ("mouth_A_1", .55f) } }, { "vrc.v_e", new[] { ("mouth_A_1", .2f), ("mouth_E", .42f) } }, { "vrc.v_ff", new[] { ("mouth_E", .6f) } }, { "vrc.v_oh", new[] { ("mouth_O_1", .85f) } }, { "vrc.v_ou", new[] { ("mouth_U", .6f), ("mouth_O_1", .4f) } } };
+    static FaceData WithoutVisemes(FaceData F)
+    {
+        int n = F.rows; var names = new List<string>(); var rows = new List<float[]>();
+        Action<string, float, int> add = (name, share, k) => { int at = names.IndexOf(name); if (at < 0) { at = names.Count; names.Add(name); rows.Add(new float[n]); } for (int i = 0; i < n; i++) rows[at][i] += share * F.data[k * n + i]; };
+        for (int k = 0; k < F.names.Length; k++) if (Mouths.TryGetValue(F.names[k], out var mix)) foreach (var x in mix) add(x.shape, x.share, k); else add(F.names[k], 1, k);
+        F.names = names.ToArray(); F.data = rows.SelectMany(r => r).ToArray(); return F;
+    }
+    // true if the avatar's own FX layer already animates this shape
+    static bool OwnFx(GameObject avatar, string path, string shape) { return avatar.GetComponent<VRCAvatarDescriptor>().baseAnimationLayers.Where(l => l.type == VRCAvatarDescriptor.AnimLayerType.FX && !l.isDefault && l.animatorController).SelectMany(l => l.animatorController.animationClips).Where(c => c).Distinct().Any(c => AnimationUtility.GetCurveBindings(c).Any(b => b.path == path && b.propertyName == "blendShape." + shape)); }
+
     static void BuildFace(GameObject avatar)
     {
-        var F = JsonUtility.FromJson<FaceData>(File.ReadAllText(Dir + "liquor_face.json")); string path = FacePath(avatar, out var f); var m = f.sharedMesh; int n = F.rows; float len = F.length; var time = new float[n]; for (int i = 0; i < n; i++) time[i] = i / F.fps;
+        var F = JsonUtility.FromJson<FaceData>(File.ReadAllText(Dir + "liquor_face.json")); F = WithoutVisemes(F); string path = FacePath(avatar, out var f); var m = f.sharedMesh; var talk = new HashSet<string>(avatar.GetComponent<VRCAvatarDescriptor>().VisemeBlendShapes ?? new string[0]); int n = F.rows; float len = F.length; var time = new float[n]; for (int i = 0; i < n; i++) time[i] = i / F.fps;
         var on = new AnimationClip { name = "Liquor_FaceOn", frameRate = 60 }; var reset = new AnimationClip { name = "Liquor_FaceReset", frameRate = 60 }; var used = new HashSet<string>(); int keys = 0;
         Action<AnimationClip, string, AnimationCurve> put = (c, shape, cv) => AnimationUtility.SetEditorCurve(c, EditorCurveBinding.FloatCurve(path, typeof(SkinnedMeshRenderer), "blendShape." + shape), cv);
         for (int k = 0; k < F.names.Length; k++)
         {
             // Everything is measured from the face as it is set up now. A leading * scales the current setting instead of adding to it.
             bool scale = F.names[k][0] == '*'; string name = F.names[k].TrimStart('*'); int id = m.GetBlendShapeIndex(name); if (id < 0) { Log("no face shape " + name); continue; }
-            float rest = f.GetBlendShapeWeight(id); var v = new float[n]; for (int i = 0; i < n; i++) { float d = F.data[k * n + i]; v[i] = scale ? rest * d / 100 : d <= 0 ? rest : Mathf.Max(rest, Mathf.Min(100, rest + d)); }
+            if (talk.Contains(name)) { Log("left out, it is one of the avatar's talking shapes: " + name); continue; } float rest = f.GetBlendShapeWeight(id); var v = new float[n]; for (int i = 0; i < n; i++) { float d = F.data[k * n + i]; v[i] = scale ? rest * d / 100 : d <= 0 ? rest : Mathf.Max(rest, Mathf.Min(100, rest + d)); }
             var cv = Reduce(time, v, 1.2f, len); keys += cv.length; put(on, name, cv); put(reset, name, AnimationCurve.Constant(0, 1 / 60f, rest)); used.Add(name);
         }
-        // hand-gesture expressions and VRChat's own lip sync and blink stay out of the way while it plays
-        var hold = new HashSet<string> { "vrc.blink" }; foreach (var x in new[] { "sil", "pp", "th", "dd", "kk", "ch", "ss", "nn", "rr" }) hold.Add("vrc.v_" + x);
+        // hand-gesture expressions stay out of the way while it plays. VRChat's own lip sync and blink are stopped by the tracking control on the body layer, not here
+        var hold = new HashSet<string>(); if (OwnFx(avatar, path, "vrc.blink")) hold.Add("vrc.blink");
         foreach (var g in AssetDatabase.FindAssets("t:AnimationClip", new[] { "Assets/Amatousagi/Chiffon/Animation/Facial" })) foreach (var b in AnimationUtility.GetCurveBindings(AssetDatabase.LoadAssetAtPath<AnimationClip>(AssetDatabase.GUIDToAssetPath(g)))) if (b.propertyName.StartsWith("blendShape.")) hold.Add(b.propertyName.Substring(11));
-        int held = 0; foreach (var x in hold) { int id = m.GetBlendShapeIndex(x); if (id < 0 || used.Contains(x) || x.StartsWith("Option_")) continue; float r = f.GetBlendShapeWeight(id); put(on, x, AnimationCurve.Constant(0, len, r)); put(reset, x, AnimationCurve.Constant(0, 1 / 60f, r)); held++; }
+        int held = 0; foreach (var x in hold) { int id = m.GetBlendShapeIndex(x); if (id < 0 || used.Contains(x) || talk.Contains(x) || x.StartsWith("vrc.v_") || x.StartsWith("Option_")) continue; float r = f.GetBlendShapeWeight(id); put(on, x, AnimationCurve.Constant(0, len, r)); put(reset, x, AnimationCurve.Constant(0, 1 / 60f, r)); held++; }
         var st = AnimationUtility.GetAnimationClipSettings(on); st.loopTime = true; AnimationUtility.SetAnimationClipSettings(on, st); on = Save(on, "Liquor_FaceOn.anim"); reset = Save(reset, "Liquor_FaceReset.anim"); var none = Save(new AnimationClip { name = "Liquor_Empty" }, "Liquor_Empty.anim");
         var c0 = NewController("Liquor_Face.controller"); var l = c0.layers; l[0].name = "Liquor Face"; l[0].defaultWeight = 1; c0.layers = l; var sm = c0.layers[0].stateMachine; sm.name = "Liquor Face";
         // Off writes nothing at all, so the avatar's own expressions work as usual. Reset puts every borrowed slider back first.
