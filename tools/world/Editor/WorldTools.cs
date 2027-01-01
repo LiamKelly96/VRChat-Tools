@@ -122,9 +122,9 @@ public static class WorldTools
     {
         var g = New("Seat", at); var c = g.AddComponent<BoxCollider>(); c.isTrigger = true; c.center = new Vector3(0, .45f, 0); c.size = new Vector3(.55f, .3f, .55f);
         Shape(PrimitiveType.Cube, "Cushion (replace me)", g.transform, new Vector3(0, .22f, 0), new Vector3(.55f, .44f, .55f), Mat("Cushion", new Color(.35f, .4f, .6f)));
-        var sit = new GameObject("Sit here").transform; sit.SetParent(g.transform, false); sit.localPosition = new Vector3(0, .44f, .12f); var leave = new GameObject("Stand here").transform; leave.SetParent(g.transform, false); leave.localPosition = new Vector3(0, 0, .75f);
+        var sit = new GameObject("Sit here").transform; sit.SetParent(g.transform, false); sit.localPosition = new Vector3(0, .44f, 0); var leave = new GameObject("Stand here").transform; leave.SetParent(g.transform, false); leave.localPosition = new Vector3(0, 0, .75f);
         var st = g.AddComponent<VRCStation>(); st.stationEnterPlayerLocation = sit; st.stationExitPlayerLocation = leave; st.PlayerMobility = VRC.SDKBase.VRCStation.Mobility.Immobilize; st.canUseStationFromStation = true; st.seated = true;
-        var s = Udon<WorldSeat>(g); s.InteractionText = "Sit"; Save(s); return Done(g);
+        var s = Udon<WorldSeat>(g); s.sit = sit; s.InteractionText = "Sit"; Save(s); return Done(g);
     }
 
     [MenuItem("World Tools/Add/Bouncer", false, 15)] public static void MenuBouncer() { Bouncer(Spot()); }

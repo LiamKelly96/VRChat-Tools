@@ -119,6 +119,15 @@ People like to nudge a tree or a fence themselves, and a rebuild would undo it.
 - Swapping people only when the player is far away gets stuck if their two places are close together. Also let it happen when they're behind the player.
 - For deliveries, take the cheapest first, never take anything marked as a favourite, and keep count between visits.
 
+## Seats, boats and water
+
+- **Everybody's a different size,** so a fixed seat height is wrong for most people. Measure their hips once they've sat down and move the station's enter point. `WorldSeat.cs` does it, and everyone's own game can do it without syncing.
+- **For lying down,** give the station a pose made of muscles, so it fits any avatar. Offer a plain seat in VR.
+- **To keep water out of a boat,** lay an invisible sheet across the hull just above the waterline. It writes depth, draws no colour and goes before the water.
+- **Swimming** is gravity at 0 and a velocity set every frame. Water needs an underside, and thick fog when your eyes go under.
+- **A world that loops** needs the same view on both sides of the join. Close mist in near the edge, move the boat by exactly the width of the world, and shift anything drawn by its position, such as waves, by the same amount.
+- **Skins** are cheapest as patterns in the shader, with each corner of the model saying which part it's on. No extra textures.
+
 ## Checking
 
 1. **Take the same pictures after every build** and look at all of them. Include night, sunset, storm and fog.

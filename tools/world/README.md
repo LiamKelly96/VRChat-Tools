@@ -20,11 +20,13 @@ Everything lands where the Scene view is looking, already wired up. Swap the pla
 | Pair of walk-through teleports | Two gates that lead to each other |
 | Button that switches the selected objects | For you only, or for everyone |
 | Mirror with a button | Starts off, switches off when you walk away, and only one runs at a time |
-| Seat | A VRChat station you click to sit on |
+| Seat | A VRChat station you click to sit on. People of every size are put at the right height. On your own model, set `sit` to the station's enter point, placed on the seat's surface |
 | Bouncer | Throws people up |
 | Pickup that returns | The selected object, synced, going back to its place after 90 seconds |
 | Quiet zone | The selected speakers are only heard inside the box |
 | Light dimmer | A slider for the selected room. Dims lights, baked light and glow, for you only |
+
+`Shaders/DryInside.shader` keeps water out of a boat. Put it on a flat sheet inside the hull, just above the waterline.
 
 The settings are on each object, with a note when you hover over them. To use one on your own model, add the script from `Udon/`.
 
