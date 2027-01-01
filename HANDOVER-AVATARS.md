@@ -106,6 +106,7 @@ The first upload of a new avatar shows VRChat's copyright agreement. That's for 
 
 ## Mistakes not to repeat
 
+- Don't animate VRChat's talking shapes (`vrc.v_*`) in outfits, poses or expressions. Any clip that touches one stops the avatar lip syncing, even while it's switched off and whatever Write Defaults is set to. Use the ordinary mouth shapes, then run **Tools > Viseme Check** (`tools/unity/VisemeCheck.cs`).
 - **Hidden parts poking out.** Test with everything switched off, arms down. A costume tucked inside a T-pose came out at the shoulders once the arms dropped. Tuck each point towards the limb whose bone moves it.
 - **Judging left and right by position.** Points near the middle belong to whichever bone moves them. Going by position stretched a bar between the shins.
 - **Thinning everything by the same share.** Small detailed bits like a moustache and helmet horns fall apart. Give them their own allowance.

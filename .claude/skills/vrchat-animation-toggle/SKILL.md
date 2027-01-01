@@ -74,7 +74,7 @@ The movement is timed poses read off the clip by eye, then smoothed. Automatic t
    For sitting and climbing, check the `LowerLeg` line in the test log. 400 mm or more in one frame is a knee flipping.
    Do the same for anyone else in the scene: heads and necks must bend, and never go through collars.
    Step through every prop change and fast move at about 10 pictures a second. Put a floor in the pictures for anything on the ground, and use a first-person view for anything meant to be read.
-3. Run the test that switches between all the toggles.
+3. Run the test that switches between all the toggles. Then run **Tools > Viseme Check** (`tools/unity/VisemeCheck.cs`): no clip may touch the avatar's talking shapes (`vrc.v_*`), or it stops lip syncing even with every toggle off.
 4. Trust file times and logs over background screenshots of Unity, which can be old.
 5. If the avatar gets optimised on upload, run **Avatar Optimise > Compare before and after** and check the new props survived.
 6. Have Unity report that Play mode is off, and take temporary scripts out of `Assets`.
